@@ -39,12 +39,13 @@
 
 ## 安装与使用
 
-1. 从 Releases（或本地打包目录 `dist/`）获取 `OPD2407-PPS-v1.0.0.zip`。
+1. 从 Releases（或本地打包目录 `dist/`）获取最新版 `OPD2407-PPS-v1.1.0.zip`。
 2. 在 **KernelSU 管理器 → 模块 → 安装** 中刷入该 ZIP，重启生效。
-3. **默认上限为 55W**。如需切换为 33W（或 18–55W 之间任意整数）：
-   - 编辑 `/data/adb/modules/opd2407_pps/config.sh`，修改 `PPS_MAX_W=33`（或 `55`）；
-   - 拔掉快充线后，在 KernelSU 管理器中点击本模块的 **执行（Action）** 按钮即可热重载并查看当前状态与日志（或直接重启）。
-4. **查看日志**：`/data/adb/modules/opd2407_pps/runtime.log`，或在 KernelSU 管理器点击 **Action**。
+3. **WebUI 控制台（v1.1.0 新增）**：在 KernelSU 管理器里点击本模块的 **打开（WebUI）** 即可进入离线控制面板：
+   - 实时查看当前充电协议、输入功率/电压/电流、电池电量/温度/SOH 及 PPS 激活状态；
+   - 一键切换 **33W / 45W / 55W** 或自定义 **18–55W** 上限并热重载（切换前如正在快充，请先拔掉快充线）；
+   - 一键 **关闭并还原原厂 CPA 表（`rmmod`）**、开关 **开机自动加载**、执行 **只读内存自检（`dry_run`）** 及查看 CPA/PPS 内核日志。
+4. 也可以在 KernelSU 管理器直接点击 **执行（Action）** 快速查看状态，或编辑 `/data/adb/modules/opd2407_pps/config.sh` 调整 `PPS_MAX_W` / `AUTO_START`。
 
 ---
 

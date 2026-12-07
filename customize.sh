@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# OPD2407-PPS KernelSU module installer (zero-flash runtime LKM)
+# OPD2407-PPS KernelSU module installer (zero-flash runtime LKM + WebUI)
 
 SUPPORTED_KVER="6.1.157-android14-11-o-ga55e23467c6c"
 
@@ -43,7 +43,8 @@ set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/action.sh" 0 0 0755
 set_perm "$MODPATH/uninstall.sh" 0 0 0755
+set_perm "$MODPATH/ctl.sh" 0 0 0755
 
 ui_print "- 安装完成（本模块不刷写 dtbo/lk 等任何分区）"
-ui_print "- 重启后自动加载；如需改 33W/55W 可编辑模块目录下的 config.sh"
+ui_print "- 重启后自动加载，可在 KernelSU 管理器打开 WebUI 控制面板"
 ui_print "- 卸载或关闭模块并重启即可 100% 恢复原厂状态"

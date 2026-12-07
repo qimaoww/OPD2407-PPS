@@ -1,6 +1,6 @@
 id=opd2407_pps
 name=OPD2407-PPS
-version=v1.0.0
-versionCode=100
+version=v1.1.0
+versionCode=110
 author=qimaoww
-description=OPD2407 (MT6897) 零刷分区运行时 PPS 快充模块（支持 55W/33W，不修改 dtbo/lk，卸载或重启即还原）
+description=OPD2407 (MT6897) 零刷分区运行时 PPS 快充模块（支持 WebUI 控制台与 18–55W 热切换，不修改 dtbo/lk，卸载或重启即还原）

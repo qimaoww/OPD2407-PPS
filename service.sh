@@ -5,6 +5,7 @@ MODDIR="${0%/*}"
 LOG="$MODDIR/runtime.log"
 MODULE_NAME="opd2407_pps_cpa"
 PPS_MAX_W=55
+AUTO_START=1
 
 log() {
   echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"
@@ -12,6 +13,16 @@ log() {
 
 : > "$LOG"
 log "service.sh started"
+
+if [ -f "$MODDIR/config.sh" ]; then
+  # shellcheck disable=SC1090
+  . "$MODDIR/config.sh"
+fi
+
+if [ "$AUTO_START" = "0" ]; then
+  log "SKIP: AUTO_START=0 in config.sh"
+  exit 0
+fi
 
 # Wait for boot completion and oplus_chg_v2 + soc:oplus,cpa readiness (max 60s)
 i=0
@@ -25,7 +36,7 @@ while [ "$i" -lt 60 ]; do
   i=$((i + 1))
 done
 
-# Give CPA protocol_ready callbacks a brief settle window
+# Brief settle window for CPA protocol_ready callbacks
 sleep 2
 
 KVER="$(uname -r)"
@@ -34,11 +45,6 @@ KO_FILE="$MODDIR/ko/${KVER}/${MODULE_NAME}.ko"
 if [ ! -f "$KO_FILE" ]; then
   log "SKIP: kernel '$KVER' not supported (missing $KO_FILE); system untouched"
   exit 0
-fi
-
-if [ -f "$MODDIR/config.sh" ]; then
-  # shellcheck disable=SC1090
-  . "$MODDIR/config.sh"
 fi
 
 case "$PPS_MAX_W" in

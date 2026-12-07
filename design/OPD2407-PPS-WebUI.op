@@ -1,0 +1,2838 @@
+{
+  "version": "0.8.6",
+  "variables": {
+    "opd-accent-crimson": {
+      "type": "color",
+      "value": "#EB0028"
+    },
+    "opd-bg-canvas": {
+      "type": "color",
+      "value": "#0B0E14"
+    },
+    "opd-bg-surface": {
+      "type": "color",
+      "value": "#151923"
+    },
+    "opd-bg-terminal": {
+      "type": "color",
+      "value": "#080A0F"
+    },
+    "opd-bg-well": {
+      "type": "color",
+      "value": "#0E1219"
+    },
+    "opd-border": {
+      "type": "color",
+      "value": "#222938"
+    },
+    "opd-ink-muted": {
+      "type": "color",
+      "value": "#7E899D"
+    },
+    "opd-ink-primary": {
+      "type": "color",
+      "value": "#F8FAFC"
+    },
+    "opd-signal-amber": {
+      "type": "color",
+      "value": "#FBBF24"
+    },
+    "opd-signal-emerald": {
+      "type": "color",
+      "value": "#10B981"
+    }
+  },
+  "children": [
+    {
+      "type": "frame",
+      "id": "n1",
+      "name": "OPD2407-PPS · 极简横屏 (960x580)",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 960.0,
+      "height": 580.0,
+      "layout": "vertical",
+      "justifyContent": "start",
+      "alignItems": "start",
+      "clipContent": true,
+      "fill": [
+        {
+          "type": "solid",
+          "color": "#0D1017"
+        }
+      ],
+      "children": [
+        {
+          "type": "frame",
+          "id": "n2",
+          "name": "t-header",
+          "width": 960.0,
+          "height": 64.0,
+          "layout": "horizontal",
+          "padding": [
+            0.0,
+            32.0,
+            0.0,
+            32.0
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "n3",
+              "name": "t-brand",
+              "width": "fit_content",
+              "height": "fit_content",
+              "layout": "horizontal",
+              "gap": 10.0,
+              "justifyContent": "start",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "n4",
+                  "name": "t-dot",
+                  "width": 10.0,
+                  "height": 10.0,
+                  "layout": "horizontal",
+                  "justifyContent": "start",
+                  "alignItems": "start",
+                  "cornerRadius": 999.0,
+                  "fill": [
+                    {
+                      "type": "solid",
+                      "color": "#EB0028"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "type": "text",
+                  "id": "n5",
+                  "name": "t-name",
+                  "width": "fit_content",
+                  "height": "fit_content",
+                  "content": "OPD2407-PPS",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 17.0,
+                  "fontWeight": 700,
+                  "letterSpacing": 0.0,
+                  "lineHeight": 1.4,
+                  "textAlign": "left",
+                  "textGrowth": "auto",
+                  "fill": [
+                    {
+                      "type": "solid",
+                      "color": "#F8FAFC"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "n6",
+              "name": "t-acts",
+              "width": "fit_content",
+              "height": "fit_content",
+              "layout": "horizontal",
+              "gap": 8.0,
+              "justifyContent": "start",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "n7",
+                  "name": "t-st",
+                  "width": "fit_content",
+                  "height": 26.0,
+                  "layout": "horizontal",
+                  "gap": 6.0,
+                  "padding": [
+                    0.0,
+                    10.0,
+                    0.0,
+                    10.0
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "cornerRadius": 999.0,
+                  "fill": [
+                    {
+                      "type": "solid",
+                      "color": "#0E251F"
+                    }
+                  ],
+                  "stroke": {
+                    "thickness": 1.0,
+                    "fill": [
+                      {
+                        "type": "solid",
+                        "color": "#174437"
+                      }
+                    ]
+                  },
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "n8",
+                      "name": "t-st-d",
+                      "width": 6.0,
+                      "height": 6.0,
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#10B981"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "n9",
+                      "name": "t-st-t",
+                      "width": "fit_content",
+                      "height": "fit_content",
+                      "content": "PPS · 55W",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 11.0,
+                      "fontWeight": 600,
+                      "letterSpacing": 0.0,
+                      "lineHeight": 1.4,
+                      "textAlign": "left",
+                      "textGrowth": "auto",
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#34D399"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n10",
+                  "name": "t-ref",
+                  "width": 56.0,
+                  "height": 26.0,
+                  "layout": "horizontal",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "cornerRadius": 999.0,
+                  "fill": [
+                    {
+                      "type": "solid",
+                      "color": "#161B24"
+                    }
+                  ],
+                  "stroke": {
+                    "thickness": 1.0,
+                    "fill": [
+                      {
+                        "type": "solid",
+                        "color": "#242C3B"
+                      }
+                    ]
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "n11",
+                      "name": "t-ref-t",
+                      "width": "fit_content",
+                      "height": "fit_content",
+                      "content": "刷新",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 11.0,
+                      "fontWeight": 600,
+                      "letterSpacing": 0.0,
+                      "lineHeight": 1.4,
+                      "textAlign": "left",
+                      "textGrowth": "auto",
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#9AA6BA"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "n12",
+          "name": "t-body",
+          "width": 960.0,
+          "height": "fit_content",
+          "layout": "horizontal",
+          "gap": 24.0,
+          "padding": [
+            8.0,
+            32.0,
+            32.0,
+            32.0
+          ],
+          "justifyContent": "start",
+          "alignItems": "start",
+          "children": [
+            {
+              "type": "frame",
+              "id": "n13",
+              "name": "t-power-card",
+              "width": 436.0,
+              "height": 452.0,
+              "layout": "vertical",
+              "gap": 22.0,
+              "padding": [
+                24.0,
+                20.0,
+                24.0,
+                20.0
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "start",
+              "cornerRadius": 18.0,
+              "fill": [
+                {
+                  "type": "solid",
+                  "color": "#151922"
+                }
+              ],
+              "stroke": {
+                "thickness": 1.0,
+                "fill": [
+                  {
+                    "type": "solid",
+                    "color": "#212836"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "n14",
+                  "name": "t-p-top",
+                  "width": 396.0,
+                  "height": "fit_content",
+                  "layout": "vertical",
+                  "gap": 16.0,
+                  "justifyContent": "start",
+                  "alignItems": "start",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "n15",
+                      "name": "t-p-row",
+                      "width": 396.0,
+                      "height": "fit_content",
+                      "layout": "horizontal",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n16",
+                          "name": "t-p-lbl",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "实时功率",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 12.0,
+                          "fontWeight": 600,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#7C879B"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "n17",
+                          "name": "t-proto",
+                          "width": "fit_content",
+                          "height": 26.0,
+                          "layout": "horizontal",
+                          "gap": 6.0,
+                          "padding": [
+                            0.0,
+                            10.0,
+                            0.0,
+                            10.0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "cornerRadius": 999.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#281018"
+                            }
+                          ],
+                          "stroke": {
+                            "thickness": 1.0,
+                            "fill": [
+                              {
+                                "type": "solid",
+                                "color": "#521C29"
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "n18",
+                              "name": "t-proto-d",
+                              "width": 6.0,
+                              "height": 6.0,
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#EB0028"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "n19",
+                              "name": "t-proto-t",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "PD_PPS",
+                              "fontFamily": "JetBrains Mono",
+                              "fontSize": 11.0,
+                              "fontWeight": 600,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#FF4D64"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n20",
+                      "name": "t-p-num-row",
+                      "width": 396.0,
+                      "height": "fit_content",
+                      "layout": "horizontal",
+                      "justifyContent": "space_between",
+                      "alignItems": "end",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "n21",
+                          "name": "t-p-big",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "layout": "horizontal",
+                          "gap": 6.0,
+                          "justifyContent": "start",
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "n22",
+                              "name": "t-pw",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "48.6",
+                              "fontFamily": "JetBrains Mono",
+                              "fontSize": 54.0,
+                              "fontWeight": 800,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.0,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#FFFFFF"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "n23",
+                              "name": "t-pu",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "W",
+                              "fontFamily": "JetBrains Mono",
+                              "fontSize": 20.0,
+                              "fontWeight": 700,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#6B7486"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "n24",
+                          "name": "t-vi",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "10.92V · 4.45A",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 13.0,
+                          "fontWeight": 600,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#34D399"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n25",
+                      "name": "t-bar-bg",
+                      "width": 396.0,
+                      "height": 6.0,
+                      "layout": "horizontal",
+                      "justifyContent": "start",
+                      "alignItems": "start",
+                      "clipContent": true,
+                      "cornerRadius": 999.0,
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#1E2533"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "n26",
+                          "name": "t-bar-fg",
+                          "width": 350.0,
+                          "height": 6.0,
+                          "layout": "none",
+                          "justifyContent": "start",
+                          "alignItems": "start",
+                          "cornerRadius": 999.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#EB0028"
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n27",
+                  "name": "t-stats",
+                  "width": 396.0,
+                  "height": "fit_content",
+                  "layout": "vertical",
+                  "gap": 10.0,
+                  "justifyContent": "start",
+                  "alignItems": "start",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "n28",
+                      "name": "t-st-r1",
+                      "width": 396.0,
+                      "height": "fit_content",
+                      "layout": "horizontal",
+                      "gap": 10.0,
+                      "justifyContent": "start",
+                      "alignItems": "start",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "n29",
+                          "name": "ts1",
+                          "width": 193.0,
+                          "height": 58.0,
+                          "layout": "vertical",
+                          "gap": 3.0,
+                          "padding": [
+                            10.0,
+                            12.0,
+                            10.0,
+                            12.0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "start",
+                          "cornerRadius": 10.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#11141B"
+                            }
+                          ],
+                          "stroke": {
+                            "thickness": 1.0,
+                            "fill": [
+                              {
+                                "type": "solid",
+                                "color": "#1E2430"
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "n30",
+                              "name": "ts1-l",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "电量",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 10.0,
+                              "fontWeight": 500,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#6B7486"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "n31",
+                              "name": "ts1-v",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "80%",
+                              "fontFamily": "JetBrains Mono",
+                              "fontSize": 14.0,
+                              "fontWeight": 700,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#F8FAFC"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "n32",
+                          "name": "ts2",
+                          "width": 193.0,
+                          "height": 58.0,
+                          "layout": "vertical",
+                          "gap": 3.0,
+                          "padding": [
+                            10.0,
+                            12.0,
+                            10.0,
+                            12.0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "start",
+                          "cornerRadius": 10.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#11141B"
+                            }
+                          ],
+                          "stroke": {
+                            "thickness": 1.0,
+                            "fill": [
+                              {
+                                "type": "solid",
+                                "color": "#1E2430"
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "n33",
+                              "name": "ts2-l",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "温度",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 10.0,
+                              "fontWeight": 500,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#6B7486"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "n34",
+                              "name": "ts2-v",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "30.6 °C",
+                              "fontFamily": "JetBrains Mono",
+                              "fontSize": 14.0,
+                              "fontWeight": 700,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#FBBF24"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n35",
+                      "name": "t-st-r2",
+                      "width": 396.0,
+                      "height": "fit_content",
+                      "layout": "horizontal",
+                      "gap": 10.0,
+                      "justifyContent": "start",
+                      "alignItems": "start",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "n36",
+                          "name": "ts3",
+                          "width": 193.0,
+                          "height": 58.0,
+                          "layout": "vertical",
+                          "gap": 3.0,
+                          "padding": [
+                            10.0,
+                            12.0,
+                            10.0,
+                            12.0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "start",
+                          "cornerRadius": 10.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#11141B"
+                            }
+                          ],
+                          "stroke": {
+                            "thickness": 1.0,
+                            "fill": [
+                              {
+                                "type": "solid",
+                                "color": "#1E2430"
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "n37",
+                              "name": "ts3-l",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "电池电压",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 10.0,
+                              "fontWeight": 500,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#6B7486"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "n38",
+                              "name": "ts3-v",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "4.185 V",
+                              "fontFamily": "JetBrains Mono",
+                              "fontSize": 14.0,
+                              "fontWeight": 700,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#F8FAFC"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "n39",
+                          "name": "ts4",
+                          "width": 193.0,
+                          "height": 58.0,
+                          "layout": "vertical",
+                          "gap": 3.0,
+                          "padding": [
+                            10.0,
+                            12.0,
+                            10.0,
+                            12.0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "start",
+                          "cornerRadius": 10.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#11141B"
+                            }
+                          ],
+                          "stroke": {
+                            "thickness": 1.0,
+                            "fill": [
+                              {
+                                "type": "solid",
+                                "color": "#1E2430"
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "n40",
+                              "name": "ts4-l",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "充电电流",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 10.0,
+                              "fontWeight": 500,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#6B7486"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "n41",
+                              "name": "ts4-v",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "+7.84 A",
+                              "fontFamily": "JetBrains Mono",
+                              "fontSize": 14.0,
+                              "fontWeight": 700,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#34D399"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n42",
+                  "name": "t-foot",
+                  "width": 396.0,
+                  "height": "fit_content",
+                  "layout": "horizontal",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "n43",
+                      "name": "t-f1",
+                      "width": "fit_content",
+                      "height": "fit_content",
+                      "content": "OPD2407 · 6.1.157",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 11.0,
+                      "fontWeight": 500,
+                      "letterSpacing": 0.0,
+                      "lineHeight": 1.4,
+                      "textAlign": "left",
+                      "textGrowth": "auto",
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#5A6375"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "n44",
+                      "name": "t-f2",
+                      "width": "fit_content",
+                      "height": "fit_content",
+                      "content": "零刷分区",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 11.0,
+                      "fontWeight": 500,
+                      "letterSpacing": 0.0,
+                      "lineHeight": 1.4,
+                      "textAlign": "left",
+                      "textGrowth": "auto",
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#5A6375"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "n45",
+              "name": "t-right",
+              "width": 436.0,
+              "height": "fit_content",
+              "layout": "vertical",
+              "gap": 16.0,
+              "justifyContent": "start",
+              "alignItems": "start",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "n46",
+                  "name": "t-ctrl-card",
+                  "width": 436.0,
+                  "height": "fit_content",
+                  "layout": "vertical",
+                  "gap": 16.0,
+                  "padding": [
+                    20.0,
+                    20.0,
+                    20.0,
+                    20.0
+                  ],
+                  "justifyContent": "start",
+                  "alignItems": "start",
+                  "cornerRadius": 18.0,
+                  "fill": [
+                    {
+                      "type": "solid",
+                      "color": "#151922"
+                    }
+                  ],
+                  "stroke": {
+                    "thickness": 1.0,
+                    "fill": [
+                      {
+                        "type": "solid",
+                        "color": "#212836"
+                      }
+                    ]
+                  },
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "n47",
+                      "name": "t-c-head",
+                      "width": 396.0,
+                      "height": "fit_content",
+                      "layout": "horizontal",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n48",
+                          "name": "t-c-lbl",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "功率上限",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 12.0,
+                          "fontWeight": 600,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#7C879B"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "n49",
+                          "name": "t-c-val",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "55 W",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 15.0,
+                          "fontWeight": 800,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#FF4D64"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n50",
+                      "name": "t-segs",
+                      "width": 396.0,
+                      "height": "fit_content",
+                      "layout": "horizontal",
+                      "gap": 8.0,
+                      "justifyContent": "start",
+                      "alignItems": "start",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "n51",
+                          "name": "s33",
+                          "width": 126.0,
+                          "height": 40.0,
+                          "layout": "horizontal",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "cornerRadius": 10.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#11141B"
+                            }
+                          ],
+                          "stroke": {
+                            "thickness": 1.0,
+                            "fill": [
+                              {
+                                "type": "solid",
+                                "color": "#222938"
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "n52",
+                              "name": "s33-t",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "33W",
+                              "fontFamily": "JetBrains Mono",
+                              "fontSize": 14.0,
+                              "fontWeight": 700,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#CBD5E1"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "n53",
+                          "name": "s45",
+                          "width": 126.0,
+                          "height": 40.0,
+                          "layout": "horizontal",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "cornerRadius": 10.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#11141B"
+                            }
+                          ],
+                          "stroke": {
+                            "thickness": 1.0,
+                            "fill": [
+                              {
+                                "type": "solid",
+                                "color": "#222938"
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "n54",
+                              "name": "s45-t",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "45W",
+                              "fontFamily": "JetBrains Mono",
+                              "fontSize": 14.0,
+                              "fontWeight": 700,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#CBD5E1"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "n55",
+                          "name": "s55",
+                          "width": 128.0,
+                          "height": 40.0,
+                          "layout": "horizontal",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "cornerRadius": 10.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#EB0028"
+                            }
+                          ],
+                          "stroke": {
+                            "thickness": 1.0,
+                            "fill": [
+                              {
+                                "type": "solid",
+                                "color": "#EB0028"
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "n56",
+                              "name": "s55-t",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "55W",
+                              "fontFamily": "JetBrains Mono",
+                              "fontSize": 14.0,
+                              "fontWeight": 700,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#FFFFFF"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n57",
+                      "name": "t-sl",
+                      "width": 396.0,
+                      "height": 16.0,
+                      "layout": "horizontal",
+                      "justifyContent": "start",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "n58",
+                          "name": "t-sl-fill",
+                          "width": 380.0,
+                          "height": 4.0,
+                          "layout": "none",
+                          "justifyContent": "start",
+                          "alignItems": "start",
+                          "cornerRadius": 999.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#EB0028"
+                            }
+                          ],
+                          "children": []
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "n59",
+                          "name": "t-sl-knob",
+                          "width": 16.0,
+                          "height": 16.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#FFFFFF"
+                            }
+                          ],
+                          "stroke": {
+                            "thickness": 2.5,
+                            "fill": [
+                              {
+                                "type": "solid",
+                                "color": "#EB0028"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n60",
+                      "name": "t-btns",
+                      "width": 396.0,
+                      "height": "fit_content",
+                      "layout": "horizontal",
+                      "gap": 10.0,
+                      "justifyContent": "start",
+                      "alignItems": "start",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "n61",
+                          "name": "t-apply",
+                          "width": 250.0,
+                          "height": 40.0,
+                          "layout": "horizontal",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "cornerRadius": 10.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#EB0028"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "n62",
+                              "name": "t-ap-t",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "应用",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13.0,
+                              "fontWeight": 700,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#FFFFFF"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "n63",
+                          "name": "t-rst",
+                          "width": 136.0,
+                          "height": 40.0,
+                          "layout": "horizontal",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "cornerRadius": 10.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#1B202C"
+                            }
+                          ],
+                          "stroke": {
+                            "thickness": 1.0,
+                            "fill": [
+                              {
+                                "type": "solid",
+                                "color": "#2A3244"
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "n64",
+                              "name": "t-rs-t",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "还原原厂",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13.0,
+                              "fontWeight": 600,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#CBD5E1"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n65",
+                      "name": "t-ab",
+                      "width": 396.0,
+                      "height": "fit_content",
+                      "layout": "horizontal",
+                      "padding": [
+                        4.0,
+                        0.0,
+                        0.0,
+                        0.0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n66",
+                          "name": "t-ab-l",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "开机自启",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 13.0,
+                          "fontWeight": 600,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#CBD5E1"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "n67",
+                          "name": "t-sw",
+                          "width": 42.0,
+                          "height": 24.0,
+                          "layout": "horizontal",
+                          "padding": [
+                            0.0,
+                            3.0,
+                            0.0,
+                            3.0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "cornerRadius": 999.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#10B981"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "n68",
+                              "name": "t-sw-k",
+                              "width": 18.0,
+                              "height": 18.0,
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#FFFFFF"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n69",
+                  "name": "t-log-card",
+                  "width": 436.0,
+                  "height": 180.0,
+                  "layout": "vertical",
+                  "gap": 10.0,
+                  "padding": [
+                    16.0,
+                    20.0,
+                    16.0,
+                    20.0
+                  ],
+                  "justifyContent": "start",
+                  "alignItems": "start",
+                  "cornerRadius": 18.0,
+                  "fill": [
+                    {
+                      "type": "solid",
+                      "color": "#151922"
+                    }
+                  ],
+                  "stroke": {
+                    "thickness": 1.0,
+                    "fill": [
+                      {
+                        "type": "solid",
+                        "color": "#212836"
+                      }
+                    ]
+                  },
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "n70",
+                      "name": "t-lh",
+                      "width": 396.0,
+                      "height": "fit_content",
+                      "layout": "horizontal",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n71",
+                          "name": "t-ll",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "日志",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 12.0,
+                          "fontWeight": 600,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#7C879B"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "n72",
+                          "name": "t-lc",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "复制",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 11.0,
+                          "fontWeight": 600,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#9AA6BA"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n73",
+                      "name": "t-term",
+                      "width": 396.0,
+                      "height": 118.0,
+                      "layout": "vertical",
+                      "padding": [
+                        10.0,
+                        12.0,
+                        10.0,
+                        12.0
+                      ],
+                      "justifyContent": "start",
+                      "alignItems": "start",
+                      "cornerRadius": 10.0,
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#0B0E14"
+                        }
+                      ],
+                      "stroke": {
+                        "thickness": 1.0,
+                        "fill": [
+                          {
+                            "type": "solid",
+                            "color": "#1B212E"
+                          }
+                        ]
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n74",
+                          "name": "t-lt",
+                          "width": 372.0,
+                          "height": "fit_content",
+                          "content": "[777.530] slot[0]: PPS max_mw=55000\n[812.404] CPA: switch to PPS\n[812.408] PPS: 10.92V 4.45A",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 11.0,
+                          "fontWeight": 400,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.7,
+                          "textAlign": "left",
+                          "textGrowth": "fixed-width",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#94A3B8"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "n75",
+      "name": "OPD2407-PPS · 极简竖屏 (390x700)",
+      "x": 1020.0,
+      "y": 0.0,
+      "width": 390.0,
+      "height": 700.0,
+      "layout": "vertical",
+      "justifyContent": "start",
+      "alignItems": "start",
+      "clipContent": true,
+      "fill": [
+        {
+          "type": "solid",
+          "color": "#0D1017"
+        }
+      ],
+      "children": [
+        {
+          "type": "frame",
+          "id": "n76",
+          "name": "m-header",
+          "width": 390.0,
+          "height": 58.0,
+          "layout": "horizontal",
+          "padding": [
+            0.0,
+            16.0,
+            0.0,
+            16.0
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "n77",
+              "name": "m-br",
+              "width": "fit_content",
+              "height": "fit_content",
+              "layout": "horizontal",
+              "gap": 8.0,
+              "justifyContent": "start",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "n78",
+                  "name": "m-dot",
+                  "width": 9.0,
+                  "height": 9.0,
+                  "layout": "horizontal",
+                  "justifyContent": "start",
+                  "alignItems": "start",
+                  "cornerRadius": 999.0,
+                  "fill": [
+                    {
+                      "type": "solid",
+                      "color": "#EB0028"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "type": "text",
+                  "id": "n79",
+                  "name": "m-nm",
+                  "width": "fit_content",
+                  "height": "fit_content",
+                  "content": "OPD2407-PPS",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 15.0,
+                  "fontWeight": 700,
+                  "letterSpacing": 0.0,
+                  "lineHeight": 1.4,
+                  "textAlign": "left",
+                  "textGrowth": "auto",
+                  "fill": [
+                    {
+                      "type": "solid",
+                      "color": "#F8FAFC"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "n80",
+              "name": "m-st",
+              "width": "fit_content",
+              "height": 26.0,
+              "layout": "horizontal",
+              "gap": 6.0,
+              "padding": [
+                0.0,
+                10.0,
+                0.0,
+                10.0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "cornerRadius": 999.0,
+              "fill": [
+                {
+                  "type": "solid",
+                  "color": "#0E251F"
+                }
+              ],
+              "stroke": {
+                "thickness": 1.0,
+                "fill": [
+                  {
+                    "type": "solid",
+                    "color": "#174437"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "n81",
+                  "name": "m-st-d",
+                  "width": 6.0,
+                  "height": 6.0,
+                  "fill": [
+                    {
+                      "type": "solid",
+                      "color": "#10B981"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "n82",
+                  "name": "m-st-t",
+                  "width": "fit_content",
+                  "height": "fit_content",
+                  "content": "PPS · 55W",
+                  "fontFamily": "JetBrains Mono",
+                  "fontSize": 11.0,
+                  "fontWeight": 600,
+                  "letterSpacing": 0.0,
+                  "lineHeight": 1.4,
+                  "textAlign": "left",
+                  "textGrowth": "auto",
+                  "fill": [
+                    {
+                      "type": "solid",
+                      "color": "#34D399"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "n83",
+          "name": "m-body",
+          "width": 390.0,
+          "height": "fit_content",
+          "layout": "vertical",
+          "gap": 12.0,
+          "padding": [
+            4.0,
+            16.0,
+            16.0,
+            16.0
+          ],
+          "justifyContent": "start",
+          "alignItems": "start",
+          "children": [
+            {
+              "type": "frame",
+              "id": "n84",
+              "name": "m-power",
+              "width": 358.0,
+              "height": "fit_content",
+              "layout": "vertical",
+              "gap": 14.0,
+              "padding": [
+                18.0,
+                16.0,
+                18.0,
+                16.0
+              ],
+              "justifyContent": "start",
+              "alignItems": "start",
+              "cornerRadius": 16.0,
+              "fill": [
+                {
+                  "type": "solid",
+                  "color": "#151922"
+                }
+              ],
+              "stroke": {
+                "thickness": 1.0,
+                "fill": [
+                  {
+                    "type": "solid",
+                    "color": "#212836"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "n85",
+                  "name": "m-pr",
+                  "width": 326.0,
+                  "height": "fit_content",
+                  "layout": "horizontal",
+                  "justifyContent": "space_between",
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "n86",
+                      "name": "m-pn",
+                      "width": "fit_content",
+                      "height": "fit_content",
+                      "layout": "horizontal",
+                      "gap": 4.0,
+                      "justifyContent": "start",
+                      "alignItems": "end",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n87",
+                          "name": "m-pv",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "48.6",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 40.0,
+                          "fontWeight": 800,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.0,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "n88",
+                          "name": "m-pu",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "W",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 16.0,
+                          "fontWeight": 700,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#6B7486"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n89",
+                      "name": "m-pr2",
+                      "width": "fit_content",
+                      "height": "fit_content",
+                      "layout": "vertical",
+                      "gap": 4.0,
+                      "justifyContent": "start",
+                      "alignItems": "end",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "n90",
+                          "name": "m-pt",
+                          "width": "fit_content",
+                          "height": 26.0,
+                          "layout": "horizontal",
+                          "gap": 6.0,
+                          "padding": [
+                            0.0,
+                            10.0,
+                            0.0,
+                            10.0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "cornerRadius": 999.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#281018"
+                            }
+                          ],
+                          "stroke": {
+                            "thickness": 1.0,
+                            "fill": [
+                              {
+                                "type": "solid",
+                                "color": "#521C29"
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "n91",
+                              "name": "m-pt-d",
+                              "width": 6.0,
+                              "height": 6.0,
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#EB0028"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "n92",
+                              "name": "m-pt-t",
+                              "width": "fit_content",
+                              "height": "fit_content",
+                              "content": "PD_PPS",
+                              "fontFamily": "JetBrains Mono",
+                              "fontSize": 11.0,
+                              "fontWeight": 600,
+                              "letterSpacing": 0.0,
+                              "lineHeight": 1.4,
+                              "textAlign": "left",
+                              "textGrowth": "auto",
+                              "fill": [
+                                {
+                                  "type": "solid",
+                                  "color": "#FF4D64"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "n93",
+                          "name": "m-vi",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "10.92V · 4.45A",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 11.0,
+                          "fontWeight": 600,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#34D399"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n94",
+                  "name": "m-bar-bg",
+                  "width": 326.0,
+                  "height": 5.0,
+                  "layout": "horizontal",
+                  "justifyContent": "start",
+                  "alignItems": "start",
+                  "clipContent": true,
+                  "cornerRadius": 999.0,
+                  "fill": [
+                    {
+                      "type": "solid",
+                      "color": "#1E2533"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "n95",
+                      "name": "m-bar-fg",
+                      "width": 288.0,
+                      "height": 5.0,
+                      "layout": "none",
+                      "justifyContent": "start",
+                      "alignItems": "start",
+                      "cornerRadius": 999.0,
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#EB0028"
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n96",
+                  "name": "m-sr",
+                  "width": 326.0,
+                  "height": "fit_content",
+                  "layout": "horizontal",
+                  "gap": 8.0,
+                  "justifyContent": "start",
+                  "alignItems": "start",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "n97",
+                      "name": "ms1",
+                      "width": 103.0,
+                      "height": 58.0,
+                      "layout": "vertical",
+                      "gap": 3.0,
+                      "padding": [
+                        10.0,
+                        12.0,
+                        10.0,
+                        12.0
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "start",
+                      "cornerRadius": 10.0,
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#11141B"
+                        }
+                      ],
+                      "stroke": {
+                        "thickness": 1.0,
+                        "fill": [
+                          {
+                            "type": "solid",
+                            "color": "#1E2430"
+                          }
+                        ]
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n98",
+                          "name": "ms1-l",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "电量",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 10.0,
+                          "fontWeight": 500,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#6B7486"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "n99",
+                          "name": "ms1-v",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "80%",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 14.0,
+                          "fontWeight": 700,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#F8FAFC"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n100",
+                      "name": "ms2",
+                      "width": 103.0,
+                      "height": 58.0,
+                      "layout": "vertical",
+                      "gap": 3.0,
+                      "padding": [
+                        10.0,
+                        12.0,
+                        10.0,
+                        12.0
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "start",
+                      "cornerRadius": 10.0,
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#11141B"
+                        }
+                      ],
+                      "stroke": {
+                        "thickness": 1.0,
+                        "fill": [
+                          {
+                            "type": "solid",
+                            "color": "#1E2430"
+                          }
+                        ]
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n101",
+                          "name": "ms2-l",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "温度",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 10.0,
+                          "fontWeight": 500,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#6B7486"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "n102",
+                          "name": "ms2-v",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "30.6°C",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 14.0,
+                          "fontWeight": 700,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#FBBF24"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n103",
+                      "name": "ms3",
+                      "width": 104.0,
+                      "height": 58.0,
+                      "layout": "vertical",
+                      "gap": 3.0,
+                      "padding": [
+                        10.0,
+                        12.0,
+                        10.0,
+                        12.0
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "start",
+                      "cornerRadius": 10.0,
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#11141B"
+                        }
+                      ],
+                      "stroke": {
+                        "thickness": 1.0,
+                        "fill": [
+                          {
+                            "type": "solid",
+                            "color": "#1E2430"
+                          }
+                        ]
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n104",
+                          "name": "ms3-l",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "电流",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 10.0,
+                          "fontWeight": 500,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#6B7486"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "n105",
+                          "name": "ms3-v",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "+7.8A",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 14.0,
+                          "fontWeight": 700,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#34D399"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "n106",
+              "name": "m-ctrl",
+              "width": 358.0,
+              "height": "fit_content",
+              "layout": "vertical",
+              "gap": 14.0,
+              "padding": [
+                16.0,
+                16.0,
+                16.0,
+                16.0
+              ],
+              "justifyContent": "start",
+              "alignItems": "start",
+              "cornerRadius": 16.0,
+              "fill": [
+                {
+                  "type": "solid",
+                  "color": "#151922"
+                }
+              ],
+              "stroke": {
+                "thickness": 1.0,
+                "fill": [
+                  {
+                    "type": "solid",
+                    "color": "#212836"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "n107",
+                  "name": "m-ch",
+                  "width": 326.0,
+                  "height": "fit_content",
+                  "layout": "horizontal",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "n108",
+                      "name": "m-cl",
+                      "width": "fit_content",
+                      "height": "fit_content",
+                      "content": "功率上限",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12.0,
+                      "fontWeight": 600,
+                      "letterSpacing": 0.0,
+                      "lineHeight": 1.4,
+                      "textAlign": "left",
+                      "textGrowth": "auto",
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#7C879B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "n109",
+                      "name": "m-cv",
+                      "width": "fit_content",
+                      "height": "fit_content",
+                      "content": "55 W",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 14.0,
+                      "fontWeight": 800,
+                      "letterSpacing": 0.0,
+                      "lineHeight": 1.4,
+                      "textAlign": "left",
+                      "textGrowth": "auto",
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#FF4D64"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n110",
+                  "name": "m-segs",
+                  "width": 326.0,
+                  "height": "fit_content",
+                  "layout": "horizontal",
+                  "gap": 8.0,
+                  "justifyContent": "start",
+                  "alignItems": "start",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "n111",
+                      "name": "ms33",
+                      "width": 103.0,
+                      "height": 40.0,
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "cornerRadius": 10.0,
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#11141B"
+                        }
+                      ],
+                      "stroke": {
+                        "thickness": 1.0,
+                        "fill": [
+                          {
+                            "type": "solid",
+                            "color": "#222938"
+                          }
+                        ]
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n112",
+                          "name": "ms33-t",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "33W",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 14.0,
+                          "fontWeight": 700,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#CBD5E1"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n113",
+                      "name": "ms45",
+                      "width": 103.0,
+                      "height": 40.0,
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "cornerRadius": 10.0,
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#11141B"
+                        }
+                      ],
+                      "stroke": {
+                        "thickness": 1.0,
+                        "fill": [
+                          {
+                            "type": "solid",
+                            "color": "#222938"
+                          }
+                        ]
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n114",
+                          "name": "ms45-t",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "45W",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 14.0,
+                          "fontWeight": 700,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#CBD5E1"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n115",
+                      "name": "ms55",
+                      "width": 104.0,
+                      "height": 40.0,
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "cornerRadius": 10.0,
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#EB0028"
+                        }
+                      ],
+                      "stroke": {
+                        "thickness": 1.0,
+                        "fill": [
+                          {
+                            "type": "solid",
+                            "color": "#EB0028"
+                          }
+                        ]
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n116",
+                          "name": "ms55-t",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "55W",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 14.0,
+                          "fontWeight": 700,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#FFFFFF"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n117",
+                  "name": "m-btns",
+                  "width": 326.0,
+                  "height": "fit_content",
+                  "layout": "horizontal",
+                  "gap": 8.0,
+                  "justifyContent": "start",
+                  "alignItems": "start",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "n118",
+                      "name": "m-ap",
+                      "width": 204.0,
+                      "height": 38.0,
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "cornerRadius": 10.0,
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#EB0028"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n119",
+                          "name": "m-apt",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "应用",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 13.0,
+                          "fontWeight": 700,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#FFFFFF"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n120",
+                      "name": "m-rs",
+                      "width": 114.0,
+                      "height": 38.0,
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "cornerRadius": 10.0,
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#1B202C"
+                        }
+                      ],
+                      "stroke": {
+                        "thickness": 1.0,
+                        "fill": [
+                          {
+                            "type": "solid",
+                            "color": "#2A3244"
+                          }
+                        ]
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n121",
+                          "name": "m-rst",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "content": "还原原厂",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 12.0,
+                          "fontWeight": 600,
+                          "letterSpacing": 0.0,
+                          "lineHeight": 1.4,
+                          "textAlign": "left",
+                          "textGrowth": "auto",
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#CBD5E1"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n122",
+                  "name": "m-ab",
+                  "width": 326.0,
+                  "height": "fit_content",
+                  "layout": "horizontal",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "n123",
+                      "name": "m-abl",
+                      "width": "fit_content",
+                      "height": "fit_content",
+                      "content": "开机自启",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12.0,
+                      "fontWeight": 600,
+                      "letterSpacing": 0.0,
+                      "lineHeight": 1.4,
+                      "textAlign": "left",
+                      "textGrowth": "auto",
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#CBD5E1"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n124",
+                      "name": "m-sw",
+                      "width": 40.0,
+                      "height": 22.0,
+                      "layout": "horizontal",
+                      "padding": [
+                        0.0,
+                        3.0,
+                        0.0,
+                        3.0
+                      ],
+                      "justifyContent": "end",
+                      "alignItems": "center",
+                      "cornerRadius": 999.0,
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#10B981"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "n125",
+                          "name": "m-swk",
+                          "width": 16.0,
+                          "height": 16.0,
+                          "fill": [
+                            {
+                              "type": "solid",
+                              "color": "#FFFFFF"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "n126",
+              "name": "m-log",
+              "width": 358.0,
+              "height": "fit_content",
+              "layout": "vertical",
+              "gap": 8.0,
+              "padding": [
+                14.0,
+                16.0,
+                14.0,
+                16.0
+              ],
+              "justifyContent": "start",
+              "alignItems": "start",
+              "cornerRadius": 16.0,
+              "fill": [
+                {
+                  "type": "solid",
+                  "color": "#151922"
+                }
+              ],
+              "stroke": {
+                "thickness": 1.0,
+                "fill": [
+                  {
+                    "type": "solid",
+                    "color": "#212836"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "n127",
+                  "name": "m-lh",
+                  "width": 326.0,
+                  "height": "fit_content",
+                  "layout": "horizontal",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "n128",
+                      "name": "m-ll",
+                      "width": "fit_content",
+                      "height": "fit_content",
+                      "content": "日志",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12.0,
+                      "fontWeight": 600,
+                      "letterSpacing": 0.0,
+                      "lineHeight": 1.4,
+                      "textAlign": "left",
+                      "textGrowth": "auto",
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#7C879B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "n129",
+                      "name": "m-lf",
+                      "width": "fit_content",
+                      "height": "fit_content",
+                      "content": "OPD2407 · 6.1.157",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 10.0,
+                      "fontWeight": 500,
+                      "letterSpacing": 0.0,
+                      "lineHeight": 1.4,
+                      "textAlign": "left",
+                      "textGrowth": "auto",
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#5A6375"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n130",
+                  "name": "m-term",
+                  "width": 326.0,
+                  "height": 106.0,
+                  "layout": "vertical",
+                  "padding": [
+                    10.0,
+                    12.0,
+                    10.0,
+                    12.0
+                  ],
+                  "justifyContent": "start",
+                  "alignItems": "start",
+                  "cornerRadius": 10.0,
+                  "fill": [
+                    {
+                      "type": "solid",
+                      "color": "#0B0E14"
+                    }
+                  ],
+                  "stroke": {
+                    "thickness": 1.0,
+                    "fill": [
+                      {
+                        "type": "solid",
+                        "color": "#1B212E"
+                      }
+                    ]
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "n131",
+                      "name": "m-lt",
+                      "width": 302.0,
+                      "height": "fit_content",
+                      "content": "[777.530] slot[0]: PPS 55000mW\n[812.404] CPA: switch to PPS\n[812.408] PPS: 10.92V 4.45A",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 10.5,
+                      "fontWeight": 400,
+                      "letterSpacing": 0.0,
+                      "lineHeight": 1.65,
+                      "textAlign": "left",
+                      "textGrowth": "fixed-width",
+                      "fill": [
+                        {
+                          "type": "solid",
+                          "color": "#94A3B8"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorMeta": {
+    "activePageIndex": 0,
+    "preserveAuthoredGeometry": false
+  }
+}

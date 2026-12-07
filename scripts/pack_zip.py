@@ -13,6 +13,7 @@ TEXT_FILES = [
     "service.sh",
     "action.sh",
     "uninstall.sh",
+    "ctl.sh",
     "README.md",
     "LICENSE",
 ]
@@ -26,7 +27,10 @@ EXEC_FILES = {
     "service.sh",
     "action.sh",
     "uninstall.sh",
+    "ctl.sh",
 }
+
+WEB_TEXT_SUFFIXES = {".html", ".css", ".js", ".svg", ".json"}
 
 
 def read_version() -> str:
@@ -37,7 +41,7 @@ def read_version() -> str:
 
 
 def add_bytes(zf: zipfile.ZipFile, arcname: str, data: bytes, mode: int):
-    zi = zipfile.ZipInfo(arcname, date_time=(2026, 12, 7, 16, 0, 0))
+    zi = zipfile.ZipInfo(arcname, date_time=(2026, 12, 7, 16, 15, 0))
     zi.compress_type = zipfile.ZIP_DEFLATED
     zi.create_system = 3  # Unix
     zi.external_attr = (mode & 0xFFFF) << 16
@@ -52,6 +56,9 @@ def main():
     ko_files = sorted((ROOT / "ko").rglob("*.ko"))
     assert ko_files, "No .ko files found under ko/"
 
+    web_files = sorted(p for p in (ROOT / "webroot").rglob("*") if p.is_file())
+    assert web_files, "No webroot files found under webroot/"
+
     with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for rel in TEXT_FILES:
             p = ROOT / rel
@@ -62,6 +69,14 @@ def main():
 
         for rel in EMPTY_FILES:
             add_bytes(zf, rel, b"", 0o100644)
+
+        for wf in web_files:
+            rel = wf.relative_to(ROOT).as_posix()
+            raw = wf.read_bytes()
+            if wf.suffix.lower() in WEB_TEXT_SUFFIXES:
+                raw = raw.replace(b"\r\n", b"\n")
+                assert b"\r" not in raw, f"CR found in {rel}"
+            add_bytes(zf, rel, raw, 0o100644)
 
         for ko in ko_files:
             rel = ko.relative_to(ROOT).as_posix()
@@ -76,7 +91,7 @@ def main():
         for info in zf.infolist():
             mode = (info.external_attr >> 16) & 0o777
             print(f"  0o{mode:03o}  {info.file_size:6d}  {info.filename}")
-            if info.filename.endswith(".sh") or info.filename == "module.prop":
+            if info.filename.endswith((".sh", ".html", ".css", ".js")) or info.filename == "module.prop":
                 data = zf.read(info.filename)
                 assert b"\r" not in data, f"CRLF in ZIP entry {info.filename}"
 

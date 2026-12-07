@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>OPD2407-PPS</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>OPD2407-PPS</h1>
+      </div>
+      <div class="head-right">
+        <span id="statusChip" class="chip"><span class="dot"></span><span id="statusText">--</span></span>
+        <button id="refreshBtn" class="icon-btn" type="button">刷新</button>
+      </div>
+    </header>
+
+    <div id="toastBar" class="toast-bar" role="status" aria-live="polite"></div>
+
+    <div class="grid">
+      <!-- Left: Power & Telemetry -->
+      <section class="card power-card">
+        <div>
+          <div class="row-between">
+            <span class="section-label">实时功率</span>
+            <span id="protoChip" class="chip"><span class="dot"></span><span id="protoText">--</span></span>
+          </div>
+
+          <div class="power-line">
+            <div class="power-big">
+              <span id="powerVal" class="power-val">--</span>
+              <span class="power-unit">W</span>
+            </div>
+            <span id="powerVi" class="power-vi">--V · --A</span>
+          </div>
+
+          <div class="bar-bg">
+            <div id="barFg" class="bar-fg"></div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="k">电量</div>
+            <div id="battSoc" class="v">--</div>
+          </div>
+          <div class="stat">
+            <div class="k">温度</div>
+            <div id="battTemp" class="v warn">--</div>
+          </div>
+          <div class="stat">
+            <div class="k">电池电压</div>
+            <div id="battVolt" class="v">--</div>
+          </div>
+          <div class="stat">
+            <div class="k">充电电流</div>
+            <div id="battCurr" class="v ok">--</div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span id="footInfo">OPD2407</span>
+          <span>零刷分区</span>
+        </div>
+      </section>
+
+      <!-- Right: Controls + Log -->
+      <div class="right-col">
+        <section class="card">
+          <div class="row-between">
+            <span class="section-label">功率上限</span>
+            <span id="wattVal" class="watt-val">55 W</span>
+          </div>
+
+          <div class="segs">
+            <button class="seg" type="button" data-watt="33">33W</button>
+            <button class="seg" type="button" data-watt="45">45W</button>
+            <button class="seg" type="button" data-watt="55">55W</button>
+          </div>
+
+          <input id="wattSlider" class="slider" type="range" min="18" max="55" step="1" value="55" />
+
+          <div class="btn-row">
+            <button id="applyBtn" class="btn primary" type="button">应用</button>
+            <button id="disableBtn" class="btn" type="button">还原原厂</button>
+          </div>
+
+          <div class="toggle-row">
+            <span>开机自启</span>
+            <label class="switch">
+              <input id="autoBootToggle" type="checkbox" checked />
+              <span class="track"></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="card log-card">
+          <div class="row-between">
+            <span class="section-label">日志</span>
+            <button id="copyBtn" class="text-btn" type="button">复制</button>
+          </div>
+          <pre id="logOutput" class="log-pre">--</pre>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
