@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light dark;
   --bg: #0d1017;
   --surface: #151922;
   --well: #11141b;
@@ -6,10 +7,18 @@
   --border: #212836;
   --border-well: #1e2430;
   --border-btn: #2a3244;
+  --btn-bg: #1b202c;
+  --chip-bg: #161b24;
+  --chip-border: #242c3b;
+  --chip-text: #9aa6ba;
+  --bar-bg: #1e2533;
+  --switch-off: #2a3244;
   --text: #f8fafc;
   --text-sec: #cbd5e1;
   --text-muted: #7c879b;
   --text-dim: #5a6375;
+  --log-text: #94a3b8;
+  --log-border: #1b212e;
   --accent: #eb0028;
   --accent-bright: #ff4d64;
   --accent-soft: #281018;
@@ -22,6 +31,40 @@
   --err: #f87171;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --well: #f5f7fa;
+    --terminal: #f5f7fa;
+    --border: #e4e8f0;
+    --border-well: #e5e9f0;
+    --border-btn: #dce1ea;
+    --btn-bg: #f5f7fa;
+    --chip-bg: #ffffff;
+    --chip-border: #dce1ea;
+    --chip-text: #4b5563;
+    --bar-bg: #eaeff5;
+    --switch-off: #cbd5e1;
+    --text: #0f172a;
+    --text-sec: #334155;
+    --text-muted: #6b7280;
+    --text-dim: #94a3b8;
+    --log-text: #334155;
+    --log-border: #e5e9f0;
+    --accent: #eb0028;
+    --accent-bright: #c80022;
+    --accent-soft: #feecef;
+    --accent-border: #fbcbd3;
+    --ok: #059669;
+    --ok-bright: #047857;
+    --ok-soft: #e6f7f1;
+    --ok-border: #b7ead8;
+    --warn: #d97706;
+    --err: #dc2626;
+  }
 }
 
 * {
@@ -97,9 +140,9 @@ html, body {
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 600;
-  border: 1px solid var(--border);
-  background: #161b24;
-  color: #9aa6ba;
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg);
+  color: var(--chip-text);
   white-space: nowrap;
 }
 
@@ -139,9 +182,9 @@ html, body {
   height: 26px;
   padding: 0 11px;
   border-radius: 999px;
-  border: 1px solid #242c3b;
-  background: #161b24;
-  color: #9aa6ba;
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg);
+  color: var(--chip-text);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -239,7 +282,7 @@ html, body {
   font-family: var(--mono);
   font-size: 18px;
   font-weight: 700;
-  color: #6b7486;
+  color: var(--text-muted);
 }
 
 .power-vi {
@@ -254,7 +297,7 @@ html, body {
   width: 100%;
   height: 5px;
   border-radius: 999px;
-  background: #1e2533;
+  background: var(--bar-bg);
   overflow: hidden;
   margin-top: 14px;
 }
@@ -282,7 +325,7 @@ html, body {
 
 .stat .k {
   font-size: 10px;
-  color: #6b7486;
+  color: var(--text-muted);
 }
 
 .stat .v {
@@ -324,7 +367,7 @@ html, body {
   appearance: none;
   height: 40px;
   border-radius: 10px;
-  border: 1px solid #222938;
+  border: 1px solid var(--border-btn);
   background: var(--well);
   color: var(--text-sec);
   font-family: var(--mono);
@@ -359,7 +402,7 @@ html, body {
   height: 40px;
   border-radius: 10px;
   border: 1px solid var(--border-btn);
-  background: #1b202c;
+  background: var(--btn-bg);
   color: var(--text-sec);
   font-size: 13px;
   font-weight: 600;
@@ -404,7 +447,7 @@ html, body {
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: #2a3244;
+  background: var(--switch-off);
   transition: background 0.2s;
   cursor: pointer;
 }
@@ -436,7 +479,7 @@ html, body {
   appearance: none;
   border: none;
   background: transparent;
-  color: #9aa6ba;
+  color: var(--chip-text);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -452,8 +495,8 @@ html, body {
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--terminal);
-  border: 1px solid #1b212e;
-  color: #94a3b8;
+  border: 1px solid var(--log-border);
+  color: var(--log-text);
   font-family: var(--mono);
   font-size: 11px;
   line-height: 1.65;
