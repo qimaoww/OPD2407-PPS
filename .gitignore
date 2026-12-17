@@ -1,6 +1,8 @@
 *.o
+*.op
 *.jks
 *.idsig
+design/
 dist/
 apk/assets/
 apk/build/
