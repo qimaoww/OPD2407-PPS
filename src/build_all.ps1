@@ -43,7 +43,11 @@ foreach ($k in $Kernels) {
         "-DCPA_PRIO_TABLE_OFF=$($k.prio)",
         "-DCPA_PRIO_STRIDE=$($k.stride)",
         "-DCPA_REQUEST_LOCK_OFF=$($k.lock)",
-        "-DCPA_REGION_ID_OFF=$($k.region)"
+        "-DCPA_REGION_ID_OFF=$($k.region)",
+        "-DOPLUS_ANCHOR_OFF=$($k.anchor_off)",
+        "-DOPLUS_FIND_VOTABLE_OFF=$($k.find_votable_off)",
+        "-DOPLUS_VOTE_OFF=$($k.vote_off)",
+        "-DOPLUS_ADD_CHECK_OFF=$($k.add_check_off)"
     )
     $metaDefs = @(
         "-DVERMAGIC_KVER=$kver"

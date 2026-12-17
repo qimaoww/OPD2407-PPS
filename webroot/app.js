@@ -16,10 +16,12 @@ const el = {
   battVolt: document.getElementById("battVolt"),
   battCurr: document.getElementById("battCurr"),
   footInfo: document.getElementById("footInfo"),
+  footMode: document.getElementById("footMode"),
   wattVal: document.getElementById("wattVal"),
   wattSlider: document.getElementById("wattSlider"),
   applyBtn: document.getElementById("applyBtn"),
   disableBtn: document.getElementById("disableBtn"),
+  boostToggle: document.getElementById("boostToggle"),
   autoBootToggle: document.getElementById("autoBootToggle"),
   refreshBtn: document.getElementById("refreshBtn"),
   copyBtn: document.getElementById("copyBtn"),
@@ -45,6 +47,7 @@ function setBusy(v) {
   busy = v;
   el.applyBtn.disabled = v;
   el.disableBtn.disabled = v;
+  el.boostToggle.disabled = v;
   el.autoBootToggle.disabled = v;
   el.segs.forEach((b) => { b.disabled = v; });
 }
@@ -74,6 +77,8 @@ function render(d) {
   const loaded = d.loaded === "1";
   const koOk = d.ko_supported === "1";
   const fuseTripped = d.fuse_tripped === "1";
+  const boostOn = d.boost === "1";
+  const boostLive = d.boost_active === "1" || d.boost_param === "1";
   const activeW = num(d.active_w);
   const configW = num(d.config_w);
 
@@ -84,7 +89,8 @@ function render(d) {
     setNotice("err", `当前内核 (${d.kver || "?"}) 无匹配 .ko`);
   } else if (loaded) {
     el.statusChip.className = "chip ok";
-    el.statusText.textContent = `PPS · ${Number.isFinite(activeW) ? activeW : configW}W`;
+    const wLabel = Number.isFinite(activeW) ? activeW : configW;
+    el.statusText.textContent = boostLive ? `PPS · ${wLabel}W · 加速` : `PPS · ${wLabel}W`;
     el.applyBtn.disabled = busy;
   } else {
     el.statusChip.className = "chip warn";
@@ -100,6 +106,7 @@ function render(d) {
     syncWatt(configW);
   }
 
+  el.boostToggle.checked = boostOn;
   el.autoBootToggle.checked = d.auto_start !== "0";
 
   const rUsbV = num(d.usb_v);
@@ -137,6 +144,9 @@ function render(d) {
 
   const shortKver = (d.kver || "").split("-")[0];
   el.footInfo.textContent = `${d.model || "OPD2407"}${shortKver ? " · " + shortKver : ""}`;
+  if (el.footMode) {
+    el.footMode.textContent = d.run_mode === "ksu_linked" ? "KSU 联动 · 熔断保护" : "零刷分区 · 熔断保护";
+  }
 }
 
 async function fetchStatus(silent = false) {
@@ -212,6 +222,11 @@ el.applyBtn.addEventListener("click", () => {
 
 el.disableBtn.addEventListener("click", () => {
   mutate(`sh ${CTL} disable`, "已还原原厂");
+});
+
+el.boostToggle.addEventListener("change", () => {
+  const v = el.boostToggle.checked ? 1 : 0;
+  mutate(`sh ${CTL} set_boost ${v}`, v ? "已开启充电加速" : "已关闭充电加速");
 });
 
 el.autoBootToggle.addEventListener("change", () => {

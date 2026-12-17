@@ -4,7 +4,6 @@ import json
 import re
 import struct
 import subprocess
-import sys
 from pathlib import Path
 
 EXPECTED_VERSIONS = {
@@ -16,6 +15,8 @@ EXPECTED_VERSIONS = {
     "mutex_unlock": 0xED55CABD,
     "_printk": 0x92997ED8,
     "param_ops_int": 0xA3B1EB1D,
+    "kfree": 0x037A0CBA,
+    "oplus_is_vooc_project": 0x7751C480,
 }
 
 # Standard ARM64 Linux kernel module relocations (no GOT / TLS / tail-call JUMP26)
@@ -65,7 +66,6 @@ def verify_one(ko_path: Path, expected_kver: str | None = None):
     ]:
         assert name in sec_map, f"Missing required section {name}"
 
-    # Verify vermagic matches folder kver
     _, mi = sec_map[".modinfo"]
     mi_entries = [x.decode("ascii", "replace") for x in ko[mi[4] : mi[4] + mi[5]].split(b"\x00") if x]
     vm = [e.split("=", 1)[1] for e in mi_entries if e.startswith("vermagic=")]
@@ -88,7 +88,7 @@ def verify_one(ko_path: Path, expected_kver: str | None = None):
     assert rtm_entries.get(0x3D8) == ("cleanup_module", 257, 0)
 
     _, ps = sec_map["__param"]
-    assert ps[5] == 0x50, f"__param size {hex(ps[5])} != 0x50"
+    assert ps[5] == 0xC8, f"__param size {hex(ps[5])} != 0xc8 (5 params)"
 
     _, vs = sec_map["__versions"]
     assert vs[5] % 64 == 0
@@ -112,33 +112,42 @@ def verify_one(ko_path: Path, expected_kver: str | None = None):
     extra = my_rtypes - ALLOWED_RTYPES
     assert not extra, f"Unexpected relocation types: {extra}"
 
-    for target, expected_hash in [("init_module", 0x36B1C5A6), ("cleanup_module", 0xA540670C)]:
+    for target, expected_hash in [
+        ("init_module", 0x36B1C5A6),
+        ("cleanup_module", 0xA540670C),
+        ("pps_boost_check_trampoline", 0xFFEBAB9E),
+    ]:
         matches = [s for s in syms if s[0] == target]
-        assert len(matches) == 1
+        assert len(matches) == 1, f"Missing symbol {target}"
         _, _, _, sec_nm, val, _ = matches[0]
         _, sec = sec_map[sec_nm]
+        assert val >= 4, f"{target} has no space for kCFI pre-word"
         pre = struct.unpack_from("<I", ko, sec[4] + val - 4)[0]
         assert pre == expected_hash, f"kCFI hash mismatch for {target}: {hex(pre)}"
 
-    # ARM64 disassembly audit via llvm-objdump (zero x18/w18 touches, zero indirect branches)
+    # ARM64 disassembly audit via llvm-objdump (zero x18/w18 touches, zero unexpected br)
     if Path(OBJDUMP).exists():
+        # Find kCFI pre-word address of pps_boost_check_trampoline in .text so we skip its data word
+        tramp_pre = [s[4] - 4 for s in syms if s[0] == "pps_boost_check_trampoline"][0]
         for sec_nm in [".text", ".init.text", ".exit.text"]:
             r = subprocess.run([OBJDUMP, "-d", "-j", sec_nm, str(ko_path)], capture_output=True, text=True, check=True)
             for ln in r.stdout.splitlines():
-                if not re.match(r"^\s+[0-9a-f]+:\s+[0-9a-f]{8}\s+", ln):
+                m = re.match(r"^\s+([0-9a-f]+):\s+[0-9a-f]{8}\s+(.*)$", ln)
+                if not m:
                     continue
-                # Skip the 4-byte kCFI pre-word at offset 0 of .init.text/.exit.text
-                if sec_nm in (".init.text", ".exit.text") and re.match(r"^\s+0:\s+", ln):
+                addr = int(m.group(1), 16)
+                insn_str = m.group(2).strip()
+                if sec_nm in (".init.text", ".exit.text") and addr == 0:
                     continue
-                parts = ln.split("\t")
-                insn_str = "\t".join(parts[1:]) if len(parts) > 1 else ""
+                if sec_nm == ".text" and addr == tramp_pre:
+                    continue
                 assert not re.search(r"\b[xw]18\b", insn_str), f"x18 touched in {ko_path} {sec_nm}: {ln}"
-                mnem = insn_str.strip().split()[0] if insn_str.strip() else ""
-                assert mnem not in ("blr", "br", "blraa", "blrab", "braa", "brab"), (
-                    f"indirect branch in {ko_path} {sec_nm}: {ln}"
+                mnem = insn_str.split()[0] if insn_str else ""
+                assert mnem not in ("br", "blraa", "blrab", "braa", "brab"), (
+                    f"disallowed indirect branch in {ko_path} {sec_nm}: {ln}"
                 )
 
-    print(f"OK: {expected_kver or ko_path.parent.name} ({len(ko)} bytes, vermagic+kCFI+x18+relocs verified)")
+    print(f"OK: {expected_kver or ko_path.parent.name} ({len(ko)} bytes, 3x kCFI+x18+relocs verified)")
 
 
 def main():

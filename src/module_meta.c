@@ -24,6 +24,9 @@ extern void cleanup_module(void);
 extern const char param_ops_int[];
 extern int dry_run;
 extern int pps_max_w;
+extern int boost;
+extern int boost_active;
+extern int led_filter_ok;
 
 /* Exact 0x440-byte struct module matching stock mtk_pd_adapter.ko & oplus_chg_v2.ko */
 struct raw_module {
@@ -62,8 +65,11 @@ struct raw_kernel_param {
 
 _Static_assert(sizeof(struct raw_kernel_param) == 0x28, "kernel_param size mismatch");
 
-static const char param_name_dry_run[]   = "dry_run";
-static const char param_name_pps_max_w[] = "pps_max_w";
+static const char param_name_dry_run[]       = "dry_run";
+static const char param_name_pps_max_w[]     = "pps_max_w";
+static const char param_name_boost[]         = "boost";
+static const char param_name_boost_active[]  = "boost_active";
+static const char param_name_led_filter_ok[] = "led_filter_ok";
 
 __attribute__((section("__param"), used, aligned(8)))
 static const struct raw_kernel_param __param_dry_run = {
@@ -87,6 +93,39 @@ static const struct raw_kernel_param __param_pps_max_w = {
     .arg   = &pps_max_w,
 };
 
+__attribute__((section("__param"), used, aligned(8)))
+static const struct raw_kernel_param __param_boost = {
+    .name  = param_name_boost,
+    .mod   = &__this_module,
+    .ops   = param_ops_int,
+    .perm  = 0644,
+    .level = -1,
+    .flags = 0,
+    .arg   = &boost,
+};
+
+__attribute__((section("__param"), used, aligned(8)))
+static const struct raw_kernel_param __param_boost_active = {
+    .name  = param_name_boost_active,
+    .mod   = &__this_module,
+    .ops   = param_ops_int,
+    .perm  = 0444,
+    .level = -1,
+    .flags = 0,
+    .arg   = &boost_active,
+};
+
+__attribute__((section("__param"), used, aligned(8)))
+static const struct raw_kernel_param __param_led_filter_ok = {
+    .name  = param_name_led_filter_ok,
+    .mod   = &__this_module,
+    .ops   = param_ops_int,
+    .perm  = 0444,
+    .level = -1,
+    .flags = 0,
+    .arg   = &led_filter_ok,
+};
+
 /* Exact 64-byte modversion_info matching stock __versions across all 12 kernels */
 struct modversion_info {
     u64  crc;
@@ -105,6 +144,8 @@ static const struct modversion_info ____versions[] = {
     { 0xed55cabdULL, "mutex_unlock" },
     { 0x92997ed8ULL, "_printk" },
     { 0xa3b1eb1dULL, "param_ops_int" },
+    { 0x037a0cbaULL, "kfree" },
+    { 0x7751c480ULL, "oplus_is_vooc_project" },
 };
 
 /* .modinfo strings */
@@ -112,12 +153,18 @@ static const struct modversion_info ____versions[] = {
     __attribute__((section(".modinfo"), used, aligned(1))) \
     static const char __modinfo_##id[] = str
 
-MODINFO_ENTRY(vermagic,   "vermagic=" _OPD_STR(VERMAGIC_KVER) " SMP preempt mod_unload modversions aarch64");
-MODINFO_ENTRY(name,       "name=opd2407_pps_cpa");
-MODINFO_ENTRY(license,    "license=GPL");
-MODINFO_ENTRY(desc,       "description=OPD2407 runtime CPA PPS enabler (zero-flash, reversible)");
-MODINFO_ENTRY(depends,    "depends=");
-MODINFO_ENTRY(pt_dry,     "parmtype=dry_run:int");
-MODINFO_ENTRY(p_dry,      "parm=dry_run:1=read-only audit (default), 0=enable PPS in CPA table");
-MODINFO_ENTRY(pt_mw,      "parmtype=pps_max_w:int");
-MODINFO_ENTRY(p_mw,       "parm=pps_max_w:PPS max power in Watts (18..55, default 33)");
+MODINFO_ENTRY(vermagic,    "vermagic=" _OPD_STR(VERMAGIC_KVER) " SMP preempt mod_unload modversions aarch64");
+MODINFO_ENTRY(name,        "name=opd2407_pps_cpa");
+MODINFO_ENTRY(license,     "license=GPL");
+MODINFO_ENTRY(desc,        "description=OPD2407 runtime CPA PPS enabler & safe charging boost");
+MODINFO_ENTRY(depends,     "depends=oplus_chg_v2");
+MODINFO_ENTRY(pt_dry,      "parmtype=dry_run:int");
+MODINFO_ENTRY(p_dry,       "parm=dry_run:1=read-only audit (default), 0=enable PPS in CPA table");
+MODINFO_ENTRY(pt_mw,       "parmtype=pps_max_w:int");
+MODINFO_ENTRY(p_mw,        "parm=pps_max_w:PPS max power in Watts (18..55, default 33)");
+MODINFO_ENTRY(pt_boost,    "parmtype=boost:int");
+MODINFO_ENTRY(p_boost,     "parm=boost:1=enable COOL_DOWN=0 and LED_ON_VOTER filter, 0=stock (default)");
+MODINFO_ENTRY(pt_bact,     "parmtype=boost_active:int");
+MODINFO_ENTRY(p_bact,      "parm=boost_active:read-only COOL_DOWN=0 vote status");
+MODINFO_ENTRY(pt_lflt,     "parmtype=led_filter_ok:int");
+MODINFO_ENTRY(p_lflt,      "parm=led_filter_ok:read-only LED_ON_VOTER filter status");

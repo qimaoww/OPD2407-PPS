@@ -14,9 +14,14 @@ TEXT_FILES = [
     "action.sh",
     "uninstall.sh",
     "ctl.sh",
+    "sepolicy.rule",
     "ko.sha256",
     "README.md",
     "LICENSE",
+]
+
+BIN_EXEC_FILES = [
+    "bin/opd2407_ppsd",
 ]
 
 EMPTY_FILES = [
@@ -70,6 +75,11 @@ def main():
 
         for rel in EMPTY_FILES:
             add_bytes(zf, rel, b"", 0o100644)
+
+        for rel in BIN_EXEC_FILES:
+            p = ROOT / rel
+            assert p.is_file(), f"Missing required binary: {rel}"
+            add_bytes(zf, rel, p.read_bytes(), 0o100755)
 
         for wf in web_files:
             rel = wf.relative_to(ROOT).as_posix()

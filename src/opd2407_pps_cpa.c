@@ -1,17 +1,23 @@
 /*
  * opd2407_pps_cpa.c - Non-persistent, zero-flash runtime CPA PPS enabler
- * for OPD2407 (MT6897, ColorOS 15 & ColorOS 16 multi-kernel support).
+ * & safe charging boost (COOL_DOWN=0 + LED_ON_VOTER filter) for OPD2407.
  *
  * Offsets are verified per-kernel by disassembling stock oplus_chg_v2.ko and
- * injected at compile time via -DCPA_* macros (defaults match C.22 6.1.157).
+ * injected at compile time via -DCPA_* and -DOPLUS_* macros (defaults = C.22).
  *
  * Safety design:
- *  - Default dry_run=1: strictly read-only audit of struct oplus_cpa in memory.
- *  - Default pps_max_w=33 (hard-clamped to [18, 55]).
+ *  - Default dry_run=1: strictly read-only audit of struct oplus_cpa & votable kCFI.
+ *  - Default pps_max_w=33 (hard-clamped to [18, 55]), boost=0 (stock thermal/screen).
  *  - Verifies exact pointer cross-check, region_id=0x97, stock bitmasks,
  *    stock 5-entry protocol table, empty slot [5], and idle/BC1.2 state
  *    before writing a single byte.
- *  - Cleanly restores original bytes on rmmod; reboot always returns to stock.
+ *  - Boost mode dynamically verifies kCFI pre-words of find_votable/vote/
+ *    votable_add_check_func before invoking them; ONLY overrides COOL_DOWN=0
+ *    and blocks LED_ON_VOTER on PPS_CURR. All hardware battery protections
+ *    (BATT_TEMP_VOTER, BTB_TEMP_OVER_VOTER, IBAT_OVER_VOTER, LIMIT_FCL_VOTER,
+ *    STEP_VOTER) remain 100% untouched.
+ *  - Cleanly restores original CPA bytes, revokes COOL_DOWN vote, and safely
+ *    unlinks & frees the check_func node under check_lock on rmmod.
  */
 
 typedef unsigned char      u8;
@@ -22,6 +28,7 @@ typedef signed int         s32;
 typedef unsigned long long u64;
 
 #define NULL ((void *)0)
+#define EPERM  1
 #define EINVAL 22
 #define ENODEV 19
 #define EBUSY  16
@@ -39,6 +46,13 @@ typedef unsigned long long u64;
 #define PDEV_DEV_OFF             0x010
 #define PDEV_DRVDATA_OFF         0x0a8
 #define CPA_DEV_OFF              0x000
+
+/* Verified struct votable check_list / check_lock offsets & kCFI (identical across all 12 kernels) */
+#define VOTABLE_CHECK_LIST_OFF   0x330
+#define VOTABLE_CHECK_LOCK_OFF   0x340
+#define KCFI_FIND_VOTABLE        0x5f24bcacU
+#define KCFI_VOTE                0xef4879dbU
+#define KCFI_ADD_CHECK_FUNC      0x23b37acbU
 
 /* Per-kernel verified struct oplus_cpa offsets (defaults = C.22 6.1.157) */
 #ifndef CPA_CURR_PROTO_OFF
@@ -69,6 +83,20 @@ typedef unsigned long long u64;
 #define CPA_REGION_ID_OFF        0x420
 #endif
 
+/* Per-kernel verified .text offsets inside oplus_chg_v2.ko (defaults = C.22 6.1.157) */
+#ifndef OPLUS_ANCHOR_OFF
+#define OPLUS_ANCHOR_OFF         0x1cefa4
+#endif
+#ifndef OPLUS_FIND_VOTABLE_OFF
+#define OPLUS_FIND_VOTABLE_OFF   0x68b4
+#endif
+#ifndef OPLUS_VOTE_OFF
+#define OPLUS_VOTE_OFF           0x6094
+#endif
+#ifndef OPLUS_ADD_CHECK_OFF
+#define OPLUS_ADD_CHECK_OFF      0x6e24
+#endif
+
 #define KERN_INFO "\001" "6"
 #define KERN_ERR  "\001" "3"
 
@@ -91,17 +119,41 @@ struct cpa_prio_entry {
 
 _Static_assert(sizeof(struct cpa_prio_entry) == CPA_PRIO_STRIDE, "cpa_prio_entry size mismatch");
 
-/* Kernel APIs (CRCs verified identical across all 12 OPD2407 kernels) */
+struct raw_list_head {
+    struct raw_list_head *next;
+    struct raw_list_head *prev;
+};
+
+struct votable_check_node {
+    struct raw_list_head list;
+    void *func;
+};
+
+/* Kernel & oplus_chg_v2 exported APIs (CRCs verified identical across all 12 kernels) */
 extern void *of_find_node_opts_by_path(const char *path, const char **opts);
 extern void *of_find_device_by_node(void *np);
 extern void  put_device(void *dev);
 extern void  mutex_lock(void *lock);
 extern void  mutex_unlock(void *lock);
 extern int   _printk(const char *fmt, ...);
+extern void  kfree(const void *objp);
+extern int   oplus_is_vooc_project(void);
+
+/* kCFI-prefixed check_func trampoline defined in entry_kcfi.S */
+extern int pps_boost_check_trampoline(void *votable, void *data,
+                                      const char *client_str, int state,
+                                      int val, int step);
+
+typedef void *(*find_votable_t)(const char *name);
+typedef int   (*vote_t)(void *votable, const char *client_str, int state, int val, int step);
+typedef int   (*add_check_func_t)(void *votable, void *func);
 
 /* Module parameters (exposed via __param in module_meta.c) */
-int dry_run   = 1;
-int pps_max_w = 33;
+int dry_run       = 1;
+int pps_max_w     = 33;
+int boost         = 0;
+int boost_active  = 0;
+int led_filter_ok = 0;
 
 /* Saved state for clean rmmod restore */
 static int                   g_patched = 0;
@@ -109,6 +161,150 @@ static u8                   *g_cpa = NULL;
 static u32                   g_orig_supported = 0;
 static u32                   g_orig_default = 0;
 static struct cpa_prio_entry g_orig_table[CHG_PROTOCOL_MAX];
+
+/* Saved votable state for clean boost teardown */
+static find_votable_t        g_find_votable = NULL;
+static vote_t                g_vote = NULL;
+static add_check_func_t      g_add_check_func = NULL;
+static u8                   *g_cool_down_v = NULL;
+static u8                   *g_pps_curr_v = NULL;
+
+static int my_streq(const char *a, const char *b)
+{
+    if (!a || !b)
+        return 0;
+    while (*a && *b) {
+        if (*a != *b)
+            return 0;
+        a++;
+        b++;
+    }
+    return *a == *b;
+}
+
+/*
+ * Official oplus_votable check callback invoked via pps_boost_check_trampoline
+ * (kCFI 0xffebab9e). Runs under votable->check_lock; must NOT call vote().
+ */
+int pps_boost_curr_filter(void *votable, void *data, const char *client_str,
+                          int state, int val, int step)
+{
+    (void)votable;
+    (void)data;
+    (void)val;
+    (void)step;
+
+    if (!boost)
+        return 0;
+
+    if (state && my_streq(client_str, "LED_ON_VOTER"))
+        return -EPERM;
+
+    return 0;
+}
+
+static int resolve_votable_apis(void)
+{
+    u8 *anchor = (u8 *)(void *)oplus_is_vooc_project;
+    u8 *text_base;
+    u8 *p_find, *p_vote, *p_add;
+    u32 h_find, h_vote, h_add;
+
+    if (!anchor)
+        return -ENODEV;
+
+    text_base = anchor - OPLUS_ANCHOR_OFF;
+    p_find = text_base + OPLUS_FIND_VOTABLE_OFF;
+    p_vote = text_base + OPLUS_VOTE_OFF;
+    p_add  = text_base + OPLUS_ADD_CHECK_OFF;
+
+    h_find = *(u32 *)(p_find - 4);
+    h_vote = *(u32 *)(p_vote - 4);
+    h_add  = *(u32 *)(p_add  - 4);
+
+    if (h_find != KCFI_FIND_VOTABLE ||
+        h_vote != KCFI_VOTE ||
+        h_add  != KCFI_ADD_CHECK_FUNC) {
+        _printk(KERN_ERR "opd2407_pps_cpa: votable kCFI mismatch (0x%x/0x%x/0x%x), boost skipped\n",
+                h_find, h_vote, h_add);
+        return -EINVAL;
+    }
+
+    g_find_votable   = (find_votable_t)(void *)p_find;
+    g_vote           = (vote_t)(void *)p_vote;
+    g_add_check_func = (add_check_func_t)(void *)p_add;
+    return 0;
+}
+
+static void boost_setup(void)
+{
+    int rc;
+
+    if (resolve_votable_apis() != 0)
+        return;
+
+    /* Always register the LED_ON_VOTER filter hook (inactive when boost==0) so live param flips work */
+    g_pps_curr_v = (u8 *)g_find_votable("PPS_CURR");
+    if (g_pps_curr_v) {
+        rc = g_add_check_func(g_pps_curr_v, (void *)pps_boost_check_trampoline);
+        if (rc == 0) {
+            led_filter_ok = 1;
+            if (boost)
+                g_vote(g_pps_curr_v, "LED_ON_VOTER", 0, 0, 0);
+        } else {
+            _printk(KERN_ERR "opd2407_pps_cpa: votable_add_check_func failed (%d)\n", rc);
+        }
+    }
+
+    if (boost) {
+        g_cool_down_v = (u8 *)g_find_votable("COOL_DOWN");
+        if (g_cool_down_v) {
+            rc = g_vote(g_cool_down_v, "PPS_BOOST_VOTER", 1, 0, 0);
+            if (rc == 0) {
+                boost_active = 1;
+            } else {
+                _printk(KERN_ERR "opd2407_pps_cpa: COOL_DOWN vote failed (%d)\n", rc);
+            }
+        }
+        _printk(KERN_INFO "opd2407_pps_cpa: boost enabled (cool_down=%d led_filter=%d)\n",
+                boost_active, led_filter_ok);
+    }
+}
+
+static void boost_teardown(void)
+{
+    if (led_filter_ok && g_pps_curr_v) {
+        struct raw_list_head *head =
+            (struct raw_list_head *)(g_pps_curr_v + VOTABLE_CHECK_LIST_OFF);
+        struct raw_list_head *cur;
+        int guard = 0;
+
+        mutex_lock(g_pps_curr_v + VOTABLE_CHECK_LOCK_OFF);
+        cur = head->next;
+        while (cur && cur != head && guard++ < 64) {
+            struct votable_check_node *node = (struct votable_check_node *)cur;
+            struct raw_list_head *next = cur->next;
+            if (node->func == (void *)pps_boost_check_trampoline) {
+                cur->prev->next = next;
+                next->prev = cur->prev;
+                node->func = NULL;
+                kfree(node);
+                break;
+            }
+            cur = next;
+        }
+        mutex_unlock(g_pps_curr_v + VOTABLE_CHECK_LOCK_OFF);
+        led_filter_ok = 0;
+    }
+
+    if (boost_active && g_cool_down_v && g_vote) {
+        g_vote(g_cool_down_v, "PPS_BOOST_VOTER", 0, 0, 0);
+        boost_active = 0;
+    }
+
+    g_cool_down_v = NULL;
+    g_pps_curr_v  = NULL;
+}
 
 static u8 *locate_cpa(void **out_dev)
 {
@@ -185,8 +381,8 @@ int opd2407_pps_cpa_init(void)
     struct cpa_prio_entry *tbl;
     int mw;
 
-    _printk(KERN_INFO "opd2407_pps_cpa: init (dry_run=%d pps_max_w=%d stride=0x%x)\n",
-            dry_run, pps_max_w, (unsigned int)CPA_PRIO_STRIDE);
+    _printk(KERN_INFO "opd2407_pps_cpa: init (dry_run=%d pps_max_w=%d boost=%d stride=0x%x)\n",
+            dry_run, pps_max_w, boost, (unsigned int)CPA_PRIO_STRIDE);
 
     cpa = locate_cpa(&dev_ptr);
     if (!cpa)
@@ -197,7 +393,9 @@ int opd2407_pps_cpa_init(void)
     dump_cpa_state("before", cpa);
 
     if (dry_run != 0) {
-        _printk(KERN_INFO "opd2407_pps_cpa: dry_run=1, read-only check done; no memory modified\n");
+        int vrc = resolve_votable_apis();
+        _printk(KERN_INFO "opd2407_pps_cpa: dry_run=1, read-only check done (votable_kcfi=%s)\n",
+                vrc == 0 ? "OK" : "ERR");
         mutex_unlock(cpa + CPA_REQUEST_LOCK_OFF);
         put_device(dev_ptr);
         return 0;
@@ -250,11 +448,7 @@ int opd2407_pps_cpa_init(void)
     for (int i = 0; i < CHG_PROTOCOL_MAX; i++)
         g_orig_table[i] = tbl[i];
 
-    /*
-     * Priority order: PPS -> UFCS -> VOOC -> PD -> QC -> BC1.2
-     * Placing PPS before UFCS and PD avoids both the 10s UFCS timeout/hard-reset
-     * and PD (power_mw=18000) preempting PPS (initial power_mw=0).
-     */
+    /* Priority order: PPS -> UFCS -> VOOC -> PD -> QC -> BC1.2 */
     tbl[0].type             = CHG_PROTOCOL_PPS;
     tbl[0].power_mw         = 0;
     tbl[0].max_power_mw     = mw;
@@ -279,6 +473,9 @@ int opd2407_pps_cpa_init(void)
 
     mutex_unlock(cpa + CPA_REQUEST_LOCK_OFF);
     put_device(dev_ptr);
+
+    /* Apply optional safe charging boost (COOL_DOWN=0 + LED_ON_VOTER filter) */
+    boost_setup();
     return 0;
 }
 
@@ -287,6 +484,9 @@ void opd2407_pps_cpa_exit(void)
     void *dev_ptr = NULL;
     u8 *cpa;
     struct cpa_prio_entry *tbl;
+
+    /* Always teardown boost filter & COOL_DOWN vote before unloading code */
+    boost_teardown();
 
     if (!g_patched) {
         _printk(KERN_INFO "opd2407_pps_cpa: exit (no runtime changes to restore)\n");

@@ -52,6 +52,9 @@ set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/action.sh" 0 0 0755
 set_perm "$MODPATH/uninstall.sh" 0 0 0755
 set_perm "$MODPATH/ctl.sh" 0 0 0755
+if [ -f "$MODPATH/bin/opd2407_ppsd" ]; then
+  set_perm "$MODPATH/bin/opd2407_ppsd" 0 0 0755
+fi
 
 ui_print "- 安装完成（零刷分区 + 四层开机防砖熔断保护）"
 ui_print "- 重启后自动加载，可在 KernelSU 管理器打开 WebUI 控制面板"

@@ -1,10 +1,11 @@
 /*
  * entry_kcfi.S - Exact kCFI pre-words and ARM64 kernel module trampolines
- * matched against stock OPD2407 6.1.157-android14-11-o-ga55e23467c6c modules.
+ * verified across all 12 OPD2407 ColorOS 15 & 16 kernels.
  *
- * Verified from stock mtk_pd_adapter.ko:
- *   init_module    kCFI hash = 0x36b1c5a6
- *   cleanup_module kCFI hash = 0xa540670c
+ * Verified kCFI hashes:
+ *   init_module                = 0x36b1c5a6
+ *   cleanup_module             = 0xa540670c
+ *   pps_boost_check_trampoline = 0xffebab9e (oplus_votable check_func)
  */
 
 .section .init.text, "ax", @progbits
@@ -36,6 +37,21 @@ cleanup_module:
     autiasp
     ret
 .size cleanup_module, .-cleanup_module
+
+.section .text, "ax", @progbits
+.balign 4
+.long 0xffebab9e
+.globl pps_boost_check_trampoline
+.type pps_boost_check_trampoline, @function
+pps_boost_check_trampoline:
+    paciasp
+    stp x29, x30, [sp, #-16]!
+    mov x29, sp
+    bl pps_boost_curr_filter
+    ldp x29, x30, [sp], #16
+    autiasp
+    ret
+.size pps_boost_check_trampoline, .-pps_boost_check_trampoline
 
 /* Required empty/1-byte sections for CONFIG_ARM64_MODULE_PLTS & DYNAMIC_FTRACE */
 .section .plt, "ax", @progbits
