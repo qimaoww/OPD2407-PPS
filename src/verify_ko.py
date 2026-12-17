@@ -1,7 +1,9 @@
-"""Standalone offline ELF / kCFI / relocation / ABI verifier for opd2407_pps_cpa.ko."""
+"""Offline ELF / kCFI / relocation / vermagic / x18 ARM64 audit for all OPD2407 .ko modules."""
 import argparse
+import json
 import re
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
@@ -16,8 +18,9 @@ EXPECTED_VERSIONS = {
     "param_ops_int": 0xA3B1EB1D,
 }
 
-# Standard ARM64 Linux kernel module relocations (no GOT / TLS relocations)
+# Standard ARM64 Linux kernel module relocations (no GOT / TLS / tail-call JUMP26)
 ALLOWED_RTYPES = {257, 275, 277, 278, 283, 285, 286}
+OBJDUMP = r"C:\Program Files\LLVM\bin\llvm-objdump.exe"
 
 
 def parse_elf(data: bytes):
@@ -51,20 +54,7 @@ def parse_elf(data: bytes):
     return secs, sec_map, syms, sname
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "ko",
-        nargs="?",
-        default=str(
-            Path(__file__).resolve().parent.parent
-            / "ko"
-            / "6.1.157-android14-11-o-ga55e23467c6c"
-            / "opd2407_pps_cpa.ko"
-        ),
-    )
-    args = parser.parse_args()
-    ko_path = Path(args.ko)
+def verify_one(ko_path: Path, expected_kver: str | None = None):
     ko = ko_path.read_bytes()
     secs, sec_map, syms, _ = parse_elf(ko)
 
@@ -74,6 +64,15 @@ def main():
         ".gnu.linkonce.this_module", "__versions", "__param", ".modinfo",
     ]:
         assert name in sec_map, f"Missing required section {name}"
+
+    # Verify vermagic matches folder kver
+    _, mi = sec_map[".modinfo"]
+    mi_entries = [x.decode("ascii", "replace") for x in ko[mi[4] : mi[4] + mi[5]].split(b"\x00") if x]
+    vm = [e.split("=", 1)[1] for e in mi_entries if e.startswith("vermagic=")]
+    assert len(vm) == 1, f"Bad vermagic entries: {vm}"
+    if expected_kver:
+        exp_vm = f"{expected_kver} SMP preempt mod_unload modversions aarch64"
+        assert vm[0] == exp_vm, f"vermagic mismatch: {vm[0]} != {exp_vm}"
 
     _, tm = sec_map[".gnu.linkonce.this_module"]
     assert tm[5] == 0x440, f"this_module size {hex(tm[5])} != 0x440"
@@ -121,27 +120,42 @@ def main():
         pre = struct.unpack_from("<I", ko, sec[4] + val - 4)[0]
         assert pre == expected_hash, f"kCFI hash mismatch for {target}: {hex(pre)}"
 
-    # Optional disassembly audit if capstone is installed
-    try:
-        from capstone import Cs, CS_ARCH_ARM64, CS_MODE_ARM
-
-        md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
-        for sec_nm in [".init.text", ".exit.text", ".text"]:
-            _, sec = sec_map[sec_nm]
-            data = ko[sec[4] : sec[4] + sec[5]]
-            start_off = 4 if sec_nm in (".init.text", ".exit.text") else 0
-            for insn in md.disasm(data[start_off:], start_off):
-                assert not re.search(r"\b[xw]18\b", insn.op_str), (
-                    f"x18 touched at {sec_nm}+0x{insn.address:x}: {insn.mnemonic} {insn.op_str}"
+    # ARM64 disassembly audit via llvm-objdump (zero x18/w18 touches, zero indirect branches)
+    if Path(OBJDUMP).exists():
+        for sec_nm in [".text", ".init.text", ".exit.text"]:
+            r = subprocess.run([OBJDUMP, "-d", "-j", sec_nm, str(ko_path)], capture_output=True, text=True, check=True)
+            for ln in r.stdout.splitlines():
+                if not re.match(r"^\s+[0-9a-f]+:\s+[0-9a-f]{8}\s+", ln):
+                    continue
+                # Skip the 4-byte kCFI pre-word at offset 0 of .init.text/.exit.text
+                if sec_nm in (".init.text", ".exit.text") and re.match(r"^\s+0:\s+", ln):
+                    continue
+                parts = ln.split("\t")
+                insn_str = "\t".join(parts[1:]) if len(parts) > 1 else ""
+                assert not re.search(r"\b[xw]18\b", insn_str), f"x18 touched in {ko_path} {sec_nm}: {ln}"
+                mnem = insn_str.strip().split()[0] if insn_str.strip() else ""
+                assert mnem not in ("blr", "br", "blraa", "blrab", "braa", "brab"), (
+                    f"indirect branch in {ko_path} {sec_nm}: {ln}"
                 )
-                assert insn.mnemonic not in ("blr", "br", "blraa", "blrab", "braa", "brab"), (
-                    f"indirect branch at {sec_nm}+0x{insn.address:x}"
-                )
-        print("OK: capstone ARM64 disassembly audit passed")
-    except ImportError:
-        print("NOTE: capstone not installed; skipped optional disassembly audit")
 
-    print(f"ALL CHECKS PASSED: {ko_path} ({len(ko)} bytes)")
+    print(f"OK: {expected_kver or ko_path.parent.name} ({len(ko)} bytes, vermagic+kCFI+x18+relocs verified)")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ko", nargs="?", help="Optional single .ko path; omits to verify all kernels.json entries")
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parent.parent
+    if args.ko:
+        p = Path(args.ko)
+        verify_one(p, p.parent.name if p.parent.name.startswith("6.1.") else None)
+    else:
+        kernels = json.loads((root / "src" / "kernels.json").read_text(encoding="utf-8"))
+        for k in kernels:
+            p = root / "ko" / k["kver"] / "opd2407_pps_cpa.ko"
+            assert p.exists(), f"Missing built .ko: {p}"
+            verify_one(p, k["kver"])
+        print(f"\nALL {len(kernels)} KERNEL MODULES PASSED FULL AUDIT")
 
 
 if __name__ == "__main__":

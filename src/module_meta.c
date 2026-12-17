@@ -1,7 +1,10 @@
 /*
- * module_meta.c - Kernel 6.1.157-android14-11-o-ga55e23467c6c module metadata
+ * module_meta.c - OPD2407 multi-kernel module metadata
  * Exact struct module (0x440 bytes), struct kernel_param (0x28 bytes),
  * __versions (64-byte modversion_info entries), and .modinfo.
+ *
+ * Verified identical across all 12 OPD2407 ColorOS 15 & 16 kernels
+ * (6.1.75 / 6.1.128 / 6.1.134 / 6.1.157); only VERMAGIC_KVER varies per kernel.
  */
 
 typedef unsigned char      u8;
@@ -9,6 +12,12 @@ typedef signed char        s8;
 typedef unsigned short     u16;
 typedef unsigned int       u32;
 typedef unsigned long long u64;
+
+#define _OPD_STR1(x) #x
+#define _OPD_STR(x)  _OPD_STR1(x)
+#ifndef VERMAGIC_KVER
+#define VERMAGIC_KVER 6.1.157-android14-11-o-ga55e23467c6c
+#endif
 
 extern int  init_module(void);
 extern void cleanup_module(void);
@@ -78,7 +87,7 @@ static const struct raw_kernel_param __param_pps_max_w = {
     .arg   = &pps_max_w,
 };
 
-/* Exact 64-byte modversion_info matching stock __versions */
+/* Exact 64-byte modversion_info matching stock __versions across all 12 kernels */
 struct modversion_info {
     u64  crc;
     char name[56];
@@ -103,7 +112,7 @@ static const struct modversion_info ____versions[] = {
     __attribute__((section(".modinfo"), used, aligned(1))) \
     static const char __modinfo_##id[] = str
 
-MODINFO_ENTRY(vermagic,   "vermagic=6.1.157-android14-11-o-ga55e23467c6c SMP preempt mod_unload modversions aarch64");
+MODINFO_ENTRY(vermagic,   "vermagic=" _OPD_STR(VERMAGIC_KVER) " SMP preempt mod_unload modversions aarch64");
 MODINFO_ENTRY(name,       "name=opd2407_pps_cpa");
 MODINFO_ENTRY(license,    "license=GPL");
 MODINFO_ENTRY(desc,       "description=OPD2407 runtime CPA PPS enabler (zero-flash, reversible)");

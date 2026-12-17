@@ -14,6 +14,7 @@ TEXT_FILES = [
     "action.sh",
     "uninstall.sh",
     "ctl.sh",
+    "ko.sha256",
     "README.md",
     "LICENSE",
 ]

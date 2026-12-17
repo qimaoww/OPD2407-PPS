@@ -1,0 +1,74 @@
+[
+  {
+    "kver": "6.1.75-android14-11-o-ge5d82ccdfe1a",
+    "roms": ["15.0.0.402 (A.29)", "15.0.0.404 (A.31)"],
+    "curr": "0x288", "dis": "0x290", "def": "0x298", "rdy": "0x2a0", "sup": "0x2a8",
+    "prio": "0x2ac", "stride": "0x0c", "lock": "0x310", "region": "0x370"
+  },
+  {
+    "kver": "6.1.75-android14-11-o-gb7517652b2f1",
+    "roms": ["15.0.0.601 (A.32)", "15.0.0.602 (A.33)"],
+    "curr": "0x288", "dis": "0x290", "def": "0x298", "rdy": "0x2a0", "sup": "0x2a8",
+    "prio": "0x2b8", "stride": "0x0c", "lock": "0x318", "region": "0x378"
+  },
+  {
+    "kver": "6.1.75-android14-11-o-g9818fd88d6d9",
+    "roms": ["15.0.0.801 (A.36)"],
+    "curr": "0x288", "dis": "0x290", "def": "0x298", "rdy": "0x2a0", "sup": "0x2a8",
+    "prio": "0x2ac", "stride": "0x0c", "lock": "0x310", "region": "0x370"
+  },
+  {
+    "kver": "6.1.128-android14-11-o-gb8923bb89f89",
+    "roms": ["15.0.0.1001 (A.37)"],
+    "curr": "0x288", "dis": "0x290", "def": "0x298", "rdy": "0x2a0", "sup": "0x2a8",
+    "prio": "0x2ac", "stride": "0x0c", "lock": "0x318", "region": "0x378"
+  },
+  {
+    "kver": "6.1.128-android14-11-o-g163599eeb21c",
+    "roms": ["15.0.0.1201 (A.38)"],
+    "curr": "0x288", "dis": "0x290", "def": "0x298", "rdy": "0x2a0", "sup": "0x2a8",
+    "prio": "0x2ac", "stride": "0x0c", "lock": "0x318", "region": "0x378"
+  },
+  {
+    "kver": "6.1.128-android14-11-o-g024c24b34f5e",
+    "roms": ["15.0.0.1351 (A.39)"],
+    "curr": "0x288", "dis": "0x290", "def": "0x298", "rdy": "0x2a0", "sup": "0x2a8",
+    "prio": "0x2ac", "stride": "0x0c", "lock": "0x318", "region": "0x378"
+  },
+  {
+    "kver": "6.1.128-android14-11-o-g415ded6ed906",
+    "roms": ["15.0.0.1601 (A.40)"],
+    "curr": "0x288", "dis": "0x290", "def": "0x298", "rdy": "0x2a0", "sup": "0x2a8",
+    "prio": "0x2ac", "stride": "0x0c", "lock": "0x318", "region": "0x378"
+  },
+  {
+    "kver": "6.1.134-android14-11-o-g1b711a429d91",
+    "roms": ["16.0.2.400 (C.16)"],
+    "curr": "0x308", "dis": "0x310", "def": "0x318", "rdy": "0x320", "sup": "0x328",
+    "prio": "0x32c", "stride": "0x10", "lock": "0x3c0", "region": "0x420"
+  },
+  {
+    "kver": "6.1.134-android14-11-o-gd252f36df142",
+    "roms": ["16.0.3.501 (C.18)"],
+    "curr": "0x338", "dis": "0x340", "def": "0x348", "rdy": "0x350", "sup": "0x358",
+    "prio": "0x35c", "stride": "0x10", "lock": "0x3f0", "region": "0x450"
+  },
+  {
+    "kver": "6.1.134-android14-11-o-g64347b9905bc",
+    "roms": ["16.0.5.700 (C.19)"],
+    "curr": "0x338", "dis": "0x340", "def": "0x348", "rdy": "0x350", "sup": "0x358",
+    "prio": "0x35c", "stride": "0x10", "lock": "0x3f0", "region": "0x450"
+  },
+  {
+    "kver": "6.1.157-android14-11-o-gc86e8a5e6d02",
+    "roms": ["16.0.5.1001 (C.21)"],
+    "curr": "0x338", "dis": "0x340", "def": "0x348", "rdy": "0x350", "sup": "0x358",
+    "prio": "0x35c", "stride": "0x10", "lock": "0x3f0", "region": "0x450"
+  },
+  {
+    "kver": "6.1.157-android14-11-o-ga55e23467c6c",
+    "roms": ["16.0.5.1301 (C.22)"],
+    "curr": "0x308", "dis": "0x310", "def": "0x318", "rdy": "0x320", "sup": "0x328",
+    "prio": "0x32c", "stride": "0x10", "lock": "0x3c0", "region": "0x420"
+  }
+]

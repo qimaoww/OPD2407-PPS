@@ -1,6 +1,9 @@
 /*
  * opd2407_pps_cpa.c - Non-persistent, zero-flash runtime CPA PPS enabler
- * for OPD2407 (MT6897, kernel 6.1.157-android14-11-o-ga55e23467c6c).
+ * for OPD2407 (MT6897, ColorOS 15 & ColorOS 16 multi-kernel support).
+ *
+ * Offsets are verified per-kernel by disassembling stock oplus_chg_v2.ko and
+ * injected at compile time via -DCPA_* macros (defaults match C.22 6.1.157).
  *
  * Safety design:
  *  - Default dry_run=1: strictly read-only audit of struct oplus_cpa in memory.
@@ -32,32 +35,63 @@ typedef unsigned long long u64;
 #define CHG_PROTOCOL_QC      5
 #define CHG_PROTOCOL_MAX     6
 
-/* Verified offsets from OPD2407 stock oplus_chg_v2.ko (oplus_cpa_probe) */
+/* Verified platform_device offsets (identical across all 12 OPD2407 kernels) */
 #define PDEV_DEV_OFF             0x010
 #define PDEV_DRVDATA_OFF         0x0a8
-
 #define CPA_DEV_OFF              0x000
+
+/* Per-kernel verified struct oplus_cpa offsets (defaults = C.22 6.1.157) */
+#ifndef CPA_CURR_PROTO_OFF
 #define CPA_CURR_PROTO_OFF       0x308
+#endif
+#ifndef CPA_DISABLE_MASK_OFF
 #define CPA_DISABLE_MASK_OFF     0x310
+#endif
+#ifndef CPA_DEFAULT_PROTO_OFF
 #define CPA_DEFAULT_PROTO_OFF    0x318
+#endif
+#ifndef CPA_READY_PROTO_OFF
 #define CPA_READY_PROTO_OFF      0x320
+#endif
+#ifndef CPA_SUPPORTED_PROTO_OFF
 #define CPA_SUPPORTED_PROTO_OFF  0x328
+#endif
+#ifndef CPA_PRIO_TABLE_OFF
 #define CPA_PRIO_TABLE_OFF       0x32c
+#endif
+#ifndef CPA_PRIO_STRIDE
 #define CPA_PRIO_STRIDE          0x010
+#endif
+#ifndef CPA_REQUEST_LOCK_OFF
 #define CPA_REQUEST_LOCK_OFF     0x3c0
+#endif
+#ifndef CPA_REGION_ID_OFF
 #define CPA_REGION_ID_OFF        0x420
+#endif
 
 #define KERN_INFO "\001" "6"
 #define KERN_ERR  "\001" "3"
 
+#if CPA_PRIO_STRIDE == 0x0c
+struct cpa_prio_entry {
+    s32 type;
+    s32 power_mw;
+    s32 max_power_mw;
+};
+#elif CPA_PRIO_STRIDE == 0x10
 struct cpa_prio_entry {
     s32 type;
     s32 power_mw;
     s32 max_power_mw;
     s32 dyn_max_power_mw;
 };
+#else
+#error "Unsupported CPA_PRIO_STRIDE (expected 0x0c or 0x10)"
+#endif
 
-/* Kernel APIs (CRCs verified from stock oplus_chg_v2.ko __versions) */
+_Static_assert(sizeof(struct cpa_prio_entry) == CPA_PRIO_STRIDE, "cpa_prio_entry size mismatch");
+
+/* Kernel APIs (CRCs verified identical across all 12 OPD2407 kernels) */
 extern void *of_find_node_opts_by_path(const char *path, const char **opts);
 extern void *of_find_device_by_node(void *np);
 extern void  put_device(void *dev);
@@ -130,8 +164,13 @@ static void dump_cpa_state(const char *tag, u8 *cpa)
     for (i = 0; i < CHG_PROTOCOL_MAX; i++) {
         struct cpa_prio_entry *e =
             (struct cpa_prio_entry *)(cpa + CPA_PRIO_TABLE_OFF + i * CPA_PRIO_STRIDE);
+#if CPA_PRIO_STRIDE == 0x10
         _printk(KERN_INFO "opd2407_pps_cpa: [%s] slot[%d]: type=%d power_mw=%d max_mw=%d dyn_max_mw=%d\n",
                 tag, i, e->type, e->power_mw, e->max_power_mw, e->dyn_max_power_mw);
+#else
+        _printk(KERN_INFO "opd2407_pps_cpa: [%s] slot[%d]: type=%d power_mw=%d max_mw=%d\n",
+                tag, i, e->type, e->power_mw, e->max_power_mw);
+#endif
     }
 }
 
@@ -146,8 +185,8 @@ int opd2407_pps_cpa_init(void)
     struct cpa_prio_entry *tbl;
     int mw;
 
-    _printk(KERN_INFO "opd2407_pps_cpa: init (dry_run=%d pps_max_w=%d)\n",
-            dry_run, pps_max_w);
+    _printk(KERN_INFO "opd2407_pps_cpa: init (dry_run=%d pps_max_w=%d stride=0x%x)\n",
+            dry_run, pps_max_w, (unsigned int)CPA_PRIO_STRIDE);
 
     cpa = locate_cpa(&dev_ptr);
     if (!cpa)
@@ -219,7 +258,9 @@ int opd2407_pps_cpa_init(void)
     tbl[0].type             = CHG_PROTOCOL_PPS;
     tbl[0].power_mw         = 0;
     tbl[0].max_power_mw     = mw;
+#if CPA_PRIO_STRIDE == 0x10
     tbl[0].dyn_max_power_mw = mw;
+#endif
 
     tbl[1] = g_orig_table[0]; /* UFCS 33W */
     tbl[2] = g_orig_table[2]; /* VOOC 67W */

@@ -73,6 +73,7 @@ function syncWatt(w) {
 function render(d) {
   const loaded = d.loaded === "1";
   const koOk = d.ko_supported === "1";
+  const fuseTripped = d.fuse_tripped === "1";
   const activeW = num(d.active_w);
   const configW = num(d.config_w);
 
@@ -84,9 +85,15 @@ function render(d) {
   } else if (loaded) {
     el.statusChip.className = "chip ok";
     el.statusText.textContent = `PPS · ${Number.isFinite(activeW) ? activeW : configW}W`;
+    el.applyBtn.disabled = busy;
   } else {
     el.statusChip.className = "chip warn";
     el.statusText.textContent = "原厂";
+    el.applyBtn.disabled = busy;
+  }
+
+  if (koOk && fuseTripped) {
+    setNotice("warn", "上次开机自启异常已自动熔断，重新开启自启可恢复");
   }
 
   if (!touched && Number.isFinite(configW) && configW >= 18 && configW <= 55) {
@@ -143,7 +150,7 @@ async function fetchStatus(silent = false) {
     if (res.errno !== 0) throw new Error(res.stderr.trim() || `rc=${res.errno}`);
     const data = parseKv(res.stdout);
     render(data);
-    if (!silent && data.ko_supported === "1") setNotice("", "");
+    if (!silent && data.ko_supported === "1" && data.fuse_tripped !== "1") setNotice("", "");
   } catch (e) {
     if (!silent) setNotice("err", e.message);
   }

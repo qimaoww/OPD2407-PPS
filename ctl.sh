@@ -1,14 +1,25 @@
 #!/system/bin/sh
-# OPD2407-PPS unified control backend for WebUI, action.sh, and service.sh
-# Strict input validation; never touches any flash partition.
+# OPD2407-PPS unified control backend for KSU WebUI, action.sh, and service.sh
+# Zero partition flashing; 4-layer anti-brick boot protection + SHA-256 verification.
 
 MODDIR="${0%/*}"
 CFG="$MODDIR/config.sh"
 LOG="$MODDIR/runtime.log"
+SHA_FILE="$MODDIR/ko.sha256"
+PENDING_FILE="$MODDIR/boot_pending"
+TRIPPED_FILE="$MODDIR/boot_tripped"
+BOOT_LOCK="/dev/.opd2407_pps_ksu_boot.lock"
 MODULE_NAME="opd2407_pps_cpa"
+
+BOOT_SETTLE_SEC=15
+WATCH_WINDOW_SEC=20
 
 PPS_MAX_W=55
 AUTO_START=1
+
+log() {
+  echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"
+}
 
 load_cfg() {
   PPS_MAX_W=55
@@ -50,8 +61,21 @@ read_node() {
 }
 
 extract_bracket() {
-  # Extract active [TOKEN] from usb_type string
   printf '%s\n' "$1" | sed -n 's/.*\[\([^]]*\)\].*/\1/p'
+}
+
+verify_ko_hash() {
+  KVER="$1"
+  KO_FILE="$2"
+  [ -f "$KO_FILE" ] || return 1
+  [ -f "$SHA_FILE" ] || return 0
+  EXPECTED="$(awk -v k="$KVER" '$2 == k {print tolower($1); exit}' "$SHA_FILE" 2>/dev/null)"
+  [ -n "$EXPECTED" ] || return 0
+  if command -v sha256sum >/dev/null 2>&1; then
+    ACTUAL="$(sha256sum "$KO_FILE" 2>/dev/null | awk '{print tolower($1)}')"
+    [ "$ACTUAL" = "$EXPECTED" ] || return 2
+  fi
+  return 0
 }
 
 cmd_status() {
@@ -59,13 +83,22 @@ cmd_status() {
   KVER="$(uname -r)"
   KO_FILE="$MODDIR/ko/${KVER}/${MODULE_NAME}.ko"
   KO_OK=0
-  [ -f "$KO_FILE" ] && KO_OK=1
+  if verify_ko_hash "$KVER" "$KO_FILE"; then
+    KO_OK=1
+  fi
 
   LOADED=0
   ACTIVE_W=""
   if is_loaded; then
     LOADED=1
     ACTIVE_W="$(read_node "/sys/module/${MODULE_NAME}/parameters/pps_max_w")"
+  fi
+
+  FUSE_TRIPPED=0
+  FUSE_REASON=""
+  if [ -f "$TRIPPED_FILE" ]; then
+    FUSE_TRIPPED=1
+    FUSE_REASON="$(head -n 1 "$TRIPPED_FILE" 2>/dev/null | tr -d '\r')"
   fi
 
   MODEL="$(getprop ro.product.model)"
@@ -94,6 +127,8 @@ cmd_status() {
   printf 'active_w=%s\n' "$ACTIVE_W"
   printf 'config_w=%s\n' "$PPS_MAX_W"
   printf 'auto_start=%s\n' "$AUTO_START"
+  printf 'fuse_tripped=%s\n' "$FUSE_TRIPPED"
+  printf 'fuse_reason=%s\n' "$FUSE_REASON"
   printf 'soc=%s\n' "$SOC"
   printf 'temp_x10=%s\n' "$TEMP_X10"
   printf 'batt_v=%s\n' "$BATT_V"
@@ -127,9 +162,14 @@ cmd_apply() {
 
   KVER="$(uname -r)"
   KO_FILE="$MODDIR/ko/${KVER}/${MODULE_NAME}.ko"
-  if [ ! -f "$KO_FILE" ]; then
+  verify_ko_hash "$KVER" "$KO_FILE"
+  vrc=$?
+  if [ "$vrc" -eq 1 ]; then
     echo "错误：当前内核 ($KVER) 无适配的 .ko，未做任何修改" >&2
     exit 3
+  elif [ "$vrc" -eq 2 ]; then
+    echo "错误：.ko 文件 SHA-256 校验失败，已中止加载" >&2
+    exit 5
   fi
 
   if is_loaded; then
@@ -140,12 +180,12 @@ cmd_apply() {
   fi
 
   if insmod "$KO_FILE" dry_run=0 pps_max_w="$PPS_MAX_W" 2>&1; then
-    echo "$(date '+%Y-%m-%d %H:%M:%S') APPLY OK: pps_max_w=${PPS_MAX_W}" >> "$LOG"
+    log "APPLY OK: pps_max_w=${PPS_MAX_W}"
     echo "已生效：PPS 上限 ${PPS_MAX_W}W"
     exit 0
   else
     rc=$?
-    echo "$(date '+%Y-%m-%d %H:%M:%S') APPLY ERR: rc=${rc} pps_max_w=${PPS_MAX_W}" >> "$LOG"
+    log "APPLY ERR: rc=${rc} pps_max_w=${PPS_MAX_W}"
     echo "加载失败 (rc=${rc})：如正在快充中请先拔掉快充线再试" >&2
     exit "$rc"
   fi
@@ -154,7 +194,7 @@ cmd_apply() {
 cmd_disable() {
   if is_loaded; then
     if rmmod "$MODULE_NAME" 2>&1; then
-      echo "$(date '+%Y-%m-%d %H:%M:%S') DISABLE OK: stock CPA restored" >> "$LOG"
+      log "DISABLE OK: stock CPA restored"
       echo "已关闭并还原原厂 CPA 协议表"
       exit 0
     else
@@ -170,8 +210,8 @@ cmd_disable() {
 cmd_dry_run() {
   KVER="$(uname -r)"
   KO_FILE="$MODDIR/ko/${KVER}/${MODULE_NAME}.ko"
-  if [ ! -f "$KO_FILE" ]; then
-    echo "当前内核 ($KVER) 无适配的 .ko" >&2
+  if ! verify_ko_hash "$KVER" "$KO_FILE"; then
+    echo "当前内核 ($KVER) 无适配的 .ko 或校验失败" >&2
     exit 3
   fi
   if is_loaded; then
@@ -203,10 +243,109 @@ cmd_set_autoboot() {
   AUTO_START="$VAL"
   save_cfg
   if [ "$VAL" = "1" ]; then
-    echo "已开启开机自动加载"
+    rm -f "$TRIPPED_FILE" "$PENDING_FILE" 2>/dev/null || true
+    log "AUTOBOOT ON (4-layer fuse armed)"
+    echo "已开启开机自启（熔断保护已就绪）"
   else
-    echo "已关闭开机自动加载"
+    rm -f "$PENDING_FILE" 2>/dev/null || true
+    log "AUTOBOOT OFF"
+    echo "已关闭开机自启"
   fi
+}
+
+cmd_boot_run() {
+  if ! mkdir "$BOOT_LOCK" 2>/dev/null; then
+    exit 0
+  fi
+  trap 'rmdir "$BOOT_LOCK" 2>/dev/null || true' EXIT
+
+  # Layer 1: Safe Mode guard
+  if [ "$(getprop persist.sys.safemode)" = "1" ] || [ "$(getprop ro.sys.safemode)" = "1" ]; then
+    log "BOOT SKIP: Android safe mode active"
+    exit 0
+  fi
+
+  # Layer 2: Already fused off
+  if [ -f "$TRIPPED_FILE" ]; then
+    log "BOOT SKIP: anti-brick fuse already tripped"
+    exit 0
+  fi
+
+  # Layer 3: Transaction sentinel check BEFORE touching kernel
+  if [ -f "$PENDING_FILE" ]; then
+    PREV="$(head -n 1 "$PENDING_FILE" 2>/dev/null | tr -d '\r')"
+    printf '%s 上次开机加载未通过稳定期 (%s)\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$PREV" > "$TRIPPED_FILE"
+    rm -f "$PENDING_FILE"
+    load_cfg
+    AUTO_START=0
+    save_cfg
+    sync
+    log "FUSE TRIPPED: previous boot did not clear pending sentinel ($PREV); AUTO_START=0"
+    exit 0
+  fi
+
+  load_cfg
+  if [ "$AUTO_START" != "1" ]; then
+    log "BOOT SKIP: AUTO_START=0"
+    exit 0
+  fi
+
+  # Layer 4: Wait for desktop boot + oplus_chg_v2 + soc:oplus,cpa readiness
+  i=0
+  while [ "$i" -lt 90 ]; do
+    boot_done="$(getprop sys.boot_completed)"
+    chg_state="$(cat /sys/module/oplus_chg_v2/initstate 2>/dev/null)"
+    if [ "$boot_done" = "1" ] && [ "$chg_state" = "live" ] && [ -d /sys/bus/platform/devices/soc:oplus,cpa ]; then
+      break
+    fi
+    sleep 1
+    i=$((i + 1))
+  done
+
+  if [ "$(getprop sys.boot_completed)" != "1" ]; then
+    log "BOOT SKIP: sys.boot_completed timeout"
+    exit 0
+  fi
+
+  sleep "$BOOT_SETTLE_SEC"
+
+  load_cfg
+  if [ "$AUTO_START" != "1" ] || [ -f "$TRIPPED_FILE" ]; then
+    exit 0
+  fi
+
+  if is_loaded; then
+    log "BOOT SKIP: ${MODULE_NAME} already loaded"
+    exit 0
+  fi
+
+  KVER="$(uname -r)"
+  KO_FILE="$MODDIR/ko/${KVER}/${MODULE_NAME}.ko"
+  verify_ko_hash "$KVER" "$KO_FILE"
+  vrc=$?
+  if [ "$vrc" -ne 0 ]; then
+    log "BOOT SKIP: kernel '$KVER' mismatch or SHA-256 verify failed (rc=$vrc)"
+    exit 0
+  fi
+
+  # Arm persistent pending sentinel BEFORE insmod and flush to storage
+  printf '%s kver=%s w=%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$KVER" "$PPS_MAX_W" > "$PENDING_FILE"
+  sync
+
+  log "BOOT LOAD: insmod $KO_FILE pps_max_w=${PPS_MAX_W}"
+  if insmod "$KO_FILE" dry_run=0 pps_max_w="$PPS_MAX_W" >> "$LOG" 2>&1; then
+    log "BOOT OK: loaded, watching ${WATCH_WINDOW_SEC}s before clearing sentinel"
+    sleep "$WATCH_WINDOW_SEC"
+    rm -f "$PENDING_FILE"
+    sync
+    log "BOOT VERIFIED: sentinel cleared, system stable"
+  else
+    rc=$?
+    rm -f "$PENDING_FILE"
+    sync
+    log "BOOT ERR: insmod returned rc=${rc} (kernel untouched)"
+  fi
+  exit 0
 }
 
 cmd_logs() {
@@ -225,9 +364,10 @@ case "$1" in
   disable)      cmd_disable ;;
   dry_run)      cmd_dry_run ;;
   set_autoboot) cmd_set_autoboot "$2" ;;
+  boot_run)     cmd_boot_run ;;
   logs)         cmd_logs ;;
   *)
-    echo "Usage: $0 {status|apply [18..55]|disable|dry_run|set_autoboot <0|1>|logs}" >&2
+    echo "Usage: $0 {status|apply [18..55]|disable|dry_run|set_autoboot <0|1>|boot_run|logs}" >&2
     exit 1
     ;;
 esac

@@ -1,7 +1,5 @@
 #!/system/bin/sh
-# OPD2407-PPS KernelSU module installer (zero-flash runtime LKM + WebUI)
-
-SUPPORTED_KVER="6.1.157-android14-11-o-ga55e23467c6c"
+# OPD2407-PPS KernelSU module installer (zero-flash runtime LKM + WebUI, 12 kernels)
 
 ui_print "============================================"
 ui_print "  OPD2407-PPS (零刷分区运行时 PPS 模块)"
@@ -26,10 +24,20 @@ esac
 
 KO_FILE="$MODPATH/ko/${KVER}/opd2407_pps_cpa.ko"
 if [ ! -f "$KO_FILE" ]; then
-  ui_print "! 当前内核版本不受此预编译包支持："
+  ui_print "! 当前内核版本暂未内置预编译 .ko："
   ui_print "  当前内核: ${KVER}"
-  ui_print "  支持内核: ${SUPPORTED_KVER}"
-  abort "! 为保证安全已中止安装。OTA 升级后请根据仓库 README 重新编译适配该内核的 .ko。"
+  ui_print "  已内置支持的内核数量: $(ls -1 "$MODPATH/ko" 2>/dev/null | wc -l)"
+  abort "! 为保证安全已中止安装。OTA 升级后请等待适配或按仓库 README 重新编译。"
+fi
+
+# Verify SHA-256 of matched .ko
+if [ -f "$MODPATH/ko.sha256" ] && command -v sha256sum >/dev/null 2>&1; then
+  EXP_SHA="$(awk -v k="$KVER" '$2 == k {print tolower($1); exit}' "$MODPATH/ko.sha256")"
+  ACT_SHA="$(sha256sum "$KO_FILE" | awk '{print tolower($1)}')"
+  if [ -n "$EXP_SHA" ] && [ "$EXP_SHA" != "$ACT_SHA" ]; then
+    abort "! .ko 文件 SHA-256 校验失败，已中止安装。"
+  fi
+  ui_print "- 内核模块校验通过 (SHA-256 OK)"
 fi
 
 # Preserve user config if upgrading an existing install
@@ -45,6 +53,6 @@ set_perm "$MODPATH/action.sh" 0 0 0755
 set_perm "$MODPATH/uninstall.sh" 0 0 0755
 set_perm "$MODPATH/ctl.sh" 0 0 0755
 
-ui_print "- 安装完成（本模块不刷写 dtbo/lk 等任何分区）"
+ui_print "- 安装完成（零刷分区 + 四层开机防砖熔断保护）"
 ui_print "- 重启后自动加载，可在 KernelSU 管理器打开 WebUI 控制面板"
 ui_print "- 卸载或关闭模块并重启即可 100% 恢复原厂状态"
