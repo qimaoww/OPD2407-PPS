@@ -1,14 +1,14 @@
 /*
- * opd2407_ppsd.c - Tiny static zero-dependency ARM64 control daemon for OPD2407-PPS.
+ * onepps_ctld.c - Tiny static zero-dependency ARM64 control daemon for OPD2407-PPS.
  *
- * Enables rootless linkage between the OPD2407-PPS KernelSU module and the pure
- * native Android APK (com.opd2407.pps) over an abstract Unix domain socket
- * ("\0opd2407_pps_ctl") with zero INTERNET permission and zero APK Root needed.
+ * Enables rootless linkage between the OPD2407-PPS KernelSU/Magisk module and the
+ * universal native Android controller APK OnePPS (io.github.qimaoww.onepps) over
+ * abstract Unix domain socket "\0onepps_ctl" with zero APK Root permission needed.
  *
  * Security model:
  *  1. Peer credentials verified via kernel SO_PEERCRED: only uid 0 or the exact
- *     appId of "com.opd2407.pps" from /data/system/packages.list is accepted.
- *  2. Strict command allowlist (6 actions) with numeric range validation.
+ *     appId of "io.github.qimaoww.onepps" from /data/system/packages.list is accepted.
+ *  2. Strict 8-action OPD2407 allowlist with strict parameter validation.
  *  3. Direct execve("/system/bin/sh", argv, envp) - zero shell string interpolation.
  *  4. Immediately refuses requests if module disable/remove marker exists.
  */
@@ -51,7 +51,6 @@ typedef signed long        ssize_t;
 
 #define AT_FDCWD         (-100)
 #define O_RDONLY         0
-#define O_WRONLY         1
 #define O_CLOEXEC        02000000
 
 #define AF_UNIX          1
@@ -79,11 +78,11 @@ typedef signed long        ssize_t;
 #define OUT_BUF_MAX      65536
 #define ERR_BUF_MAX      8192
 
-#define SOCK_NAME        "opd2407_pps_ctl"
-#define SOCK_NAME_LEN    15
-#define PKG_PREFIX       "com.opd2407.pps "
-#define PKG_PREFIX_LEN   16
-#define DEFAULT_CTL_PATH "/data/adb/modules/opd2407_pps/ctl.sh"
+#define SOCK_NAME        "onepps_ctl"
+#define SOCK_NAME_LEN    10
+#define PKG_PREFIX       "io.github.qimaoww.onepps "
+#define PKG_PREFIX_LEN   25
+#define DEFAULT_CTL_PATH "/data/adb/modules/opd2407_pps/bin/onepps_bridge.sh"
 #define MOD_DISABLE_PATH "/data/adb/modules/opd2407_pps/disable"
 #define MOD_REMOVE_PATH  "/data/adb/modules/opd2407_pps/remove"
 
@@ -124,7 +123,6 @@ struct k_sigaction {
 static char g_out_buf[OUT_BUF_MAX];
 static char g_err_buf[ERR_BUF_MAX];
 
-/* Minimal freestanding memory helpers (prevents libc link deps) */
 __attribute__((used))
 void *memcpy(void *dst, const void *src, size_t n) {
     uint8_t *d = (uint8_t *)dst;
@@ -170,7 +168,6 @@ static int c_streq(const char *a, const char *b) {
     return *a == *b;
 }
 
-/* Raw Linux aarch64 syscall wrapper */
 static inline int64_t syscall6(int64_t num, int64_t a0, int64_t a1, int64_t a2,
                                int64_t a3, int64_t a4, int64_t a5) {
     register int64_t x8 __asm__("x8") = num;
@@ -317,14 +314,14 @@ static void send_framed(int cfd, int rc, const char *out, size_t out_len,
     if (err_len > 0) write_all(cfd, err, err_len);
 }
 
-/* Stream-parse /data/system/packages.list to locate appId of com.opd2407.pps */
+/* Stream-parse /data/system/packages.list to locate appId of io.github.qimaoww.onepps */
 static uint32_t lookup_pkg_app_id(void) {
     int fd = (int)sys_openat(AT_FDCWD, "/data/system/packages.list", O_RDONLY | O_CLOEXEC, 0);
     if (fd < 0) return 0;
 
     char buf[4096];
     const char *prefix = PKG_PREFIX;
-    int state = 0; /* 0=match_prefix, 1=read_uid, 2=skip_line */
+    int state = 0;
     size_t mpos = 0;
     uint32_t uid = 0;
     int digits = 0;
@@ -401,55 +398,68 @@ static int check_peer_authorized(int cfd) {
     return 0;
 }
 
-static int parse_and_validate_cmd(char *line, char **out_action, char **out_arg) {
-    /* Trim trailing CR/LF/spaces */
+static int is_bool_str(const char *s) {
+    return s != NULL && (c_streq(s, "0") || c_streq(s, "1"));
+}
+
+static int parse_and_validate_cmd(char *line, char **out_action, char **out_arg1, char **out_arg2) {
     size_t len = c_strlen(line);
     while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r' || line[len - 1] == ' ')) {
         line[--len] = '\0';
     }
-    if (len == 0 || len > 48) return 0;
+    if (len == 0 || len > 56) return 0;
 
-    char *action = line;
-    char *arg = NULL;
+    char *tok[3] = {NULL, NULL, NULL};
+    int ntok = 0;
+    tok[ntok++] = line;
     for (size_t i = 0; i < len; i++) {
         char c = line[i];
         if (c == ' ') {
-            if (arg != NULL) return 0; /* Reject > 1 space */
+            if (ntok >= 3) return 0;
             line[i] = '\0';
-            arg = &line[i + 1];
-            if (*arg == '\0') return 0;
+            if (line[i + 1] == '\0' || line[i + 1] == ' ') return 0;
+            tok[ntok++] = &line[i + 1];
         } else if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_')) {
             return 0;
         }
     }
 
-    if (c_streq(action, "status") || c_streq(action, "disable") || c_streq(action, "logs")) {
-        if (arg != NULL) return 0;
+    char *action = tok[0];
+    char *arg1 = tok[1];
+    char *arg2 = tok[2];
+
+    if (c_streq(action, "status") || c_streq(action, "disable") ||
+        c_streq(action, "logs")   || c_streq(action, "clear_fuse")) {
+        if (arg1 != NULL || arg2 != NULL) return 0;
     } else if (c_streq(action, "apply")) {
-        if (arg != NULL) {
+        if (arg2 != NULL) return 0;
+        if (arg1 != NULL) {
             int val = 0;
-            size_t alen = c_strlen(arg);
+            size_t alen = c_strlen(arg1);
             if (alen == 0 || alen > 3) return 0;
             for (size_t i = 0; i < alen; i++) {
-                if (arg[i] < '0' || arg[i] > '9') return 0;
-                val = val * 10 + (arg[i] - '0');
+                if (arg1[i] < '0' || arg1[i] > '9') return 0;
+                val = val * 10 + (arg1[i] - '0');
             }
             if (val < 18 || val > 55) return 0;
         }
     } else if (c_streq(action, "set_boost") || c_streq(action, "set_autoboot")) {
-        if (arg == NULL) return 0;
-        if (!(c_streq(arg, "0") || c_streq(arg, "1"))) return 0;
+        if (!is_bool_str(arg1) || arg2 != NULL) return 0;
+    } else if (c_streq(action, "set_ufcs")) {
+        if (!is_bool_str(arg1)) return 0;
+        if (arg2 != NULL && !is_bool_str(arg2)) return 0;
     } else {
         return 0;
     }
 
     *out_action = action;
-    *out_arg = arg;
+    *out_arg1 = arg1;
+    *out_arg2 = arg2;
     return 1;
 }
 
-static int run_ctl(const char *ctl_path, char *action, char *arg,
-                   size_t *out_len_p, size_t *err_len_p) {
+static int run_bridge(const char *ctl_path, char *action, char *arg1, char *arg2,
+                      size_t *out_len_p, size_t *err_len_p) {
     int out_p[2] = {-1, -1};
     int err_p[2] = {-1, -1};
     *out_len_p = 0;
@@ -470,7 +480,6 @@ static int run_ctl(const char *ctl_path, char *action, char *arg,
     }
 
     if (pid == 0) {
-        /* Child process */
         int nullfd = (int)sys_openat(AT_FDCWD, "/dev/null", O_RDONLY, 0);
         if (nullfd >= 0) {
             sys_dup3(nullfd, 0, 0);
@@ -481,12 +490,13 @@ static int run_ctl(const char *ctl_path, char *action, char *arg,
         sys_close(out_p[0]); sys_close(out_p[1]);
         sys_close(err_p[0]); sys_close(err_p[1]);
 
-        char *argv[5];
+        char *argv[6];
         argv[0] = "/system/bin/sh";
         argv[1] = (char *)ctl_path;
         argv[2] = action;
-        argv[3] = arg;
-        argv[4] = NULL;
+        argv[3] = arg1;
+        argv[4] = arg1 ? arg2 : NULL;
+        argv[5] = NULL;
 
         char *envp[2];
         envp[0] = "PATH=/product/bin:/apex/com.android.runtime/bin:/apex/com.android.art/bin:/system_ext/bin:/system/bin:/system/xbin:/odm/bin:/vendor/bin:/vendor/xbin";
@@ -496,7 +506,6 @@ static int run_ctl(const char *ctl_path, char *action, char *arg,
         sys_exit_group(127);
     }
 
-    /* Parent process */
     sys_close(out_p[1]);
     sys_close(err_p[1]);
 
@@ -510,7 +519,7 @@ static int run_ctl(const char *ctl_path, char *action, char *arg,
     pfds[1].events = POLLIN;
 
     int timed_out = 0;
-    int timeout_ticks = 50; /* 50 * 500ms = 25s max */
+    int timeout_ticks = 50;
     char drain[512];
 
     while (open_cnt > 0) {
@@ -612,15 +621,16 @@ static void handle_client(int cfd, const char *ctl_path) {
     req[pos] = '\0';
 
     char *action = NULL;
-    char *arg = NULL;
-    if (!parse_and_validate_cmd(req, &action, &arg)) {
+    char *arg1 = NULL;
+    char *arg2 = NULL;
+    if (!parse_and_validate_cmd(req, &action, &arg1, &arg2)) {
         const char *msg = "INVALID_CMD";
         send_framed(cfd, 22, "", 0, msg, c_strlen(msg));
         return;
     }
 
     size_t out_len = 0, err_len = 0;
-    int rc = run_ctl(ctl_path, action, arg, &out_len, &err_len);
+    int rc = run_bridge(ctl_path, action, arg1, arg2, &out_len, &err_len);
     send_framed(cfd, rc, g_out_buf, out_len, g_err_buf, err_len);
 }
 
@@ -650,7 +660,6 @@ int c_main(int argc, char **argv) {
     int64_t brc = sys_bind(lfd, &addr, addr_len);
     if (brc < 0) {
         sys_close(lfd);
-        /* Already running -> exit cleanly */
         if (brc == -EADDRINUSE) return 0;
         return 2;
     }

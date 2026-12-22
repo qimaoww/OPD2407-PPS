@@ -47,9 +47,13 @@ typedef unsigned long long u64;
 #define PDEV_DRVDATA_OFF         0x0a8
 #define CPA_DEV_OFF              0x000
 
-/* Verified struct votable check_list / check_lock offsets & kCFI (identical across all 12 kernels) */
+/* Verified struct votable check_list / check_lock offsets (0x330/0x340 on COS15/16, 0x550/0x560 on COS17) & kCFI */
+#ifndef VOTABLE_CHECK_LIST_OFF
 #define VOTABLE_CHECK_LIST_OFF   0x330
+#endif
+#ifndef VOTABLE_CHECK_LOCK_OFF
 #define VOTABLE_CHECK_LOCK_OFF   0x340
+#endif
 #define KCFI_FIND_VOTABLE        0x5f24bcacU
 #define KCFI_VOTE                0xef4879dbU
 #define KCFI_ADD_CHECK_FUNC      0x23b37acbU
@@ -417,13 +421,15 @@ int opd2407_pps_cpa_init(void)
     tbl    = (struct cpa_prio_entry *)(cpa + CPA_PRIO_TABLE_OFF);
 
     /* Strict fingerprint verification before touching a single byte */
+    /* COS15/16 stock order: UFCS, PD, VOOC, QC, BC12; COS17 stock order: UFCS, VOOC, PD, QC, BC12 */
+    int order_cos15_16 = (tbl[1].type == CHG_PROTOCOL_PD && tbl[2].type == CHG_PROTOCOL_VOOC);
+    int order_cos17    = (tbl[1].type == CHG_PROTOCOL_VOOC && tbl[2].type == CHG_PROTOCOL_PD);
     if (region != 0x97 ||
         sup != 0x3b ||
         def != 0x1b ||
         (rdy & (1ULL << CHG_PROTOCOL_PPS)) == 0 ||
         tbl[0].type != CHG_PROTOCOL_UFCS ||
-        tbl[1].type != CHG_PROTOCOL_PD ||
-        tbl[2].type != CHG_PROTOCOL_VOOC ||
+        !(order_cos15_16 || order_cos17) ||
         tbl[3].type != CHG_PROTOCOL_QC ||
         tbl[4].type != CHG_PROTOCOL_BC12 ||
         tbl[5].type != CHG_PROTOCOL_INVALID) {
@@ -456,11 +462,11 @@ int opd2407_pps_cpa_init(void)
     tbl[0].dyn_max_power_mw = mw;
 #endif
 
-    tbl[1] = g_orig_table[0]; /* UFCS 33W */
-    tbl[2] = g_orig_table[2]; /* VOOC 67W */
-    tbl[3] = g_orig_table[1]; /* PD   18W */
-    tbl[4] = g_orig_table[3]; /* QC   18W */
-    tbl[5] = g_orig_table[4]; /* BC12 10W */
+    tbl[1] = g_orig_table[0];                                  /* UFCS 33W */
+    tbl[2] = order_cos17 ? g_orig_table[1] : g_orig_table[2];  /* VOOC 67W */
+    tbl[3] = order_cos17 ? g_orig_table[2] : g_orig_table[1];  /* PD   18W */
+    tbl[4] = g_orig_table[3];                                  /* QC   18W */
+    tbl[5] = g_orig_table[4];                                  /* BC12 10W */
 
     *(u32 *)(cpa + CPA_SUPPORTED_PROTO_OFF) = sup | (1U << CHG_PROTOCOL_PPS);
     *(u32 *)(cpa + CPA_DEFAULT_PROTO_OFF)   = def | (1U << CHG_PROTOCOL_PPS);

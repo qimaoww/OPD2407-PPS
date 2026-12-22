@@ -1,4 +1,4 @@
-# Build tiny static zero-dependency ARM64 control daemon (bin/opd2407_ppsd)
+# Build tiny static zero-dependency ARM64 OnePPS control daemon (bin/onepps_ctld)
 $ErrorActionPreference = "Stop"
 
 $CLANG = "C:\Program Files\LLVM\bin\clang.exe"
@@ -7,25 +7,24 @@ $READOBJ = "C:\Program Files\LLVM\bin\llvm-readobj.exe"
 $STRIP = "C:\Program Files\LLVM\bin\llvm-strip.exe"
 
 $ROOT = Split-Path -Parent $PSScriptRoot
-$SRC = Join-Path $PSScriptRoot "opd2407_ppsd.c"
+$SRC = Join-Path $PSScriptRoot "onepps_ctld.c"
 $BIN_DIR = Join-Path $ROOT "bin"
-$OUT_BIN = Join-Path $BIN_DIR "opd2407_ppsd"
+$OUT_BIN = Join-Path $BIN_DIR "onepps_ctld"
 
 if (!(Test-Path $BIN_DIR)) {
     New-Item -ItemType Directory -Path $BIN_DIR | Out-Null
 }
 
-# Stage in ASCII temp dir so LLVM tools never choke on non-ASCII workspace paths
-$STAGE = Join-Path $env:TEMP "opd2407_ppsd_build"
+$STAGE = Join-Path $env:TEMP "onepps_ctld_build"
 if (Test-Path $STAGE) { Remove-Item -Recurse -Force $STAGE }
 New-Item -ItemType Directory -Path $STAGE | Out-Null
 
-$STAGE_C = Join-Path $STAGE "opd2407_ppsd.c"
-$STAGE_O = Join-Path $STAGE "opd2407_ppsd.o"
-$STAGE_ELF = Join-Path $STAGE "opd2407_ppsd"
+$STAGE_C = Join-Path $STAGE "onepps_ctld.c"
+$STAGE_O = Join-Path $STAGE "onepps_ctld.o"
+$STAGE_ELF = Join-Path $STAGE "onepps_ctld"
 Copy-Item $SRC $STAGE_C
 
-Write-Host "[1/3] Compiling static ARM64 daemon..."
+Write-Host "[1/3] Compiling static ARM64 OnePPS bridge daemon..."
 & $CLANG `
     --target=aarch64-linux-gnu `
     -O2 `

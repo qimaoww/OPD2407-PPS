@@ -1,4 +1,4 @@
-# Build all 12 verified OPD2407 kernel modules from src/kernels.json and update apk/assets/payload/ko.sha256
+# Build all verified OPD2407 kernel modules from src/kernels.json and update ko.sha256
 param(
     [string]$Clang = "C:\Program Files\LLVM\bin\clang.exe",
     [string]$Lld   = "C:\Program Files\LLVM\bin\ld.lld.exe"
@@ -49,6 +49,12 @@ foreach ($k in $Kernels) {
         "-DOPLUS_VOTE_OFF=$($k.vote_off)",
         "-DOPLUS_ADD_CHECK_OFF=$($k.add_check_off)"
     )
+    if ($k.PSObject.Properties.Match("votable_check_list").Count -gt 0 -and $k.votable_check_list) {
+        $cpaDefs += "-DVOTABLE_CHECK_LIST_OFF=$($k.votable_check_list)"
+    }
+    if ($k.PSObject.Properties.Match("votable_check_lock").Count -gt 0 -and $k.votable_check_lock) {
+        $cpaDefs += "-DVOTABLE_CHECK_LOCK_OFF=$($k.votable_check_lock)"
+    }
     $metaDefs = @(
         "-DVERMAGIC_KVER=$kver"
     )
@@ -75,17 +81,11 @@ foreach ($k in $Kernels) {
     Write-Host ("Built {0,-38}  {1}  ({2})" -f $kver, $sha.Substring(0, 12), ($k.roms -join ", "))
 }
 
-# Write unified LF ko.sha256 at repo root (and sync to apk/ if present)
+# Write unified LF ko.sha256 at repo root
 $rootShaPath = Join-Path $RepoRoot "ko.sha256"
 [System.IO.File]::WriteAllText($rootShaPath, ($shaLines -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
 Write-Host "`nUpdated $rootShaPath ($($shaLines.Count) kernels)"
 
-$apkPayloadDir = Join-Path $RepoRoot "apk\assets\payload"
-if (Test-Path $apkPayloadDir) {
-    $apkShaPath = Join-Path $apkPayloadDir "ko.sha256"
-    [System.IO.File]::WriteAllText($apkShaPath, ($shaLines -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
-}
-
-# Run full offline ELF/kCFI/x18/reloc audit across all 12 .ko files
+# Run full offline ELF/kCFI/x18/reloc audit across all .ko files
 & python (Join-Path $SrcDir "verify_ko.py")
 if ($LASTEXITCODE -ne 0) { throw "verify_ko.py failed" }

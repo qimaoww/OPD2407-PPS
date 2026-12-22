@@ -4,8 +4,6 @@
 *.idsig
 design/
 dist/
-apk/assets/
-apk/build/
 __pycache__/
 runtime.log
 .DS_Store

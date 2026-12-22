@@ -1,6 +1,6 @@
 id=opd2407_pps
 name=OPD2407-PPS
-version=v1.2.0
-versionCode=120
+version=v1.3.0
+versionCode=130
 author=qimaoww
-description=OPD2407 (MT6897) 零刷分区运行时 PPS 快充与安全充电加速模块（支持 ColorOS 15/16 全系 12 内核、APK 联动与四层防砖熔断）
+description=OPD2407 (MT6897) 零刷分区运行时 PPS 快充与安全充电加速模块（支持 ColorOS 15/16/17 全系 13 内核、OnePPS 免 Root 联动与四层防砖熔断）

@@ -228,5 +228,26 @@
     "find_votable_off": "0x68b4",
     "vote_off": "0x6094",
     "add_check_off": "0x6e24"
+  },
+  {
+    "kver": "6.1.172-android14-11-o-gf87ad508a2ff",
+    "roms": [
+      "17.0.1.201 (ColorOS 17)"
+    ],
+    "curr": "0x308",
+    "dis": "0x310",
+    "def": "0x318",
+    "rdy": "0x320",
+    "sup": "0x328",
+    "prio": "0x32c",
+    "stride": "0x10",
+    "lock": "0x3c0",
+    "region": "0x420",
+    "anchor_off": "0x21e974",
+    "find_votable_off": "0x7664",
+    "vote_off": "0x6b78",
+    "add_check_off": "0x7eb0",
+    "votable_check_list": "0x550",
+    "votable_check_lock": "0x560"
   }
 ]

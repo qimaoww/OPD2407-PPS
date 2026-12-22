@@ -14,6 +14,7 @@ TEXT_FILES = [
     "action.sh",
     "uninstall.sh",
     "ctl.sh",
+    "bin/onepps_bridge.sh",
     "sepolicy.rule",
     "ko.sha256",
     "README.md",
@@ -21,7 +22,7 @@ TEXT_FILES = [
 ]
 
 BIN_EXEC_FILES = [
-    "bin/opd2407_ppsd",
+    "bin/onepps_ctld",
 ]
 
 EMPTY_FILES = [
@@ -34,6 +35,7 @@ EXEC_FILES = {
     "action.sh",
     "uninstall.sh",
     "ctl.sh",
+    "bin/onepps_bridge.sh",
 }
 
 WEB_TEXT_SUFFIXES = {".html", ".css", ".js", ".svg", ".json"}
