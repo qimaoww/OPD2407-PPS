@@ -19,6 +19,7 @@ TEXT_FILES = [
     "ko.sha256",
     "README.md",
     "LICENSE",
+    "LICENSES/GPL-2.0-only.txt",
 ]
 
 BIN_EXEC_FILES = [

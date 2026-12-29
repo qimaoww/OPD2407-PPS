@@ -1,5 +1,7 @@
 # OPD2407-PPS
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 一加平板（**OPD2407 / MT6897 / 天玑 8350**）国行固件的 **零刷分区运行时 PPS 快充与安全充电加速 KernelSU 模块**。
 
 > **核心特点：全程不修改 `dtbo`、`lk`、`vendor_boot` 或任何系统分区，无变砖风险；自带四层开机防砖熔断保护，卸载/关闭模块或重启即 100% 恢复原厂状态。**
@@ -88,4 +90,7 @@ python .\scripts\pack_zip.py
 
 ## 许可协议
 
-本项目采用 [GPL-2.0](LICENSE) 许可协议开源。充电功率受电池电量、温度、线缆与原厂保护机制共同限制，请合理使用并自行承担风险。
+- 本项目用户态部分（WebUI、Shell 控制脚本、`onepps_ctld` 免 Root 守护进程、打包脚本与文档）采用 **[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)**（`LicenseRef-MITNC-1.0`）发布。
+- Linux 内核模块源码与产物（`src/opd2407_pps_cpa.c`、`src/module_meta.c`、`src/entry_kcfi.S` 与 `ko/*/opd2407_pps_cpa.ko`）因对接 Linux 内核 `EXPORT_SYMBOL_GPL` 接口，单独适用 **[GPL-2.0-only](LICENSES/GPL-2.0-only.txt)**（与模块 `.modinfo` 中 `license=GPL` 声明一致）。
+
+充电功率受电池电量、温度、线缆与原厂保护机制共同限制，请合理使用并自行承担风险。
