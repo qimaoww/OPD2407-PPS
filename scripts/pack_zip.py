@@ -65,6 +65,9 @@ def main():
     ko_files = sorted((ROOT / "ko").rglob("*.ko"))
     assert ko_files, "No .ko files found under ko/"
 
+    lib_files = sorted(p for p in (ROOT / "lib").rglob("*.sh") if p.is_file())
+    assert lib_files, "No lib/*.sh files found under lib/"
+
     web_files = sorted(p for p in (ROOT / "webroot").rglob("*") if p.is_file())
     assert web_files, "No webroot files found under webroot/"
 
@@ -75,6 +78,12 @@ def main():
             assert b"\r" not in raw, f"CR found in {rel}"
             mode = 0o100755 if rel in EXEC_FILES else 0o100644
             add_bytes(zf, rel, raw, mode)
+
+        for lf in lib_files:
+            rel = lf.relative_to(ROOT).as_posix()
+            raw = lf.read_bytes().replace(b"\r\n", b"\n")
+            assert b"\r" not in raw, f"CR found in {rel}"
+            add_bytes(zf, rel, raw, 0o100644)
 
         for rel in EMPTY_FILES:
             add_bytes(zf, rel, b"", 0o100644)
